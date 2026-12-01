@@ -73,9 +73,11 @@
 @layer components {
 
   .btn {
-    border-radius: 9999px;
     font-weight: 600;
     box-shadow: none;
+    border-radius: 8px;
+    background-color: var(--color-primary);
+    color: var(--color-primary-content)
   }
   .btn-outline.btn-primary {
     background: transparent;
