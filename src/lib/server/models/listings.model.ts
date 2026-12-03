@@ -8,4 +8,4 @@ async function getAllListings() {
   return listingResults;
 }
 
-export { getAllListings };
+export default { getAllListings };
