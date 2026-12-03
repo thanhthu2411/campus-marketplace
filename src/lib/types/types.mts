@@ -12,7 +12,7 @@ export interface Listing {
   condition?: ListingCondition;
   status: ListingStatus;
   createdAt: Date;
-  modifiedAt?: Date;
+  modifiedAt: Date;
 }
 
 export type ListingCategory =
