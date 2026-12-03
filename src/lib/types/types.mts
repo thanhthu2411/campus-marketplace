@@ -55,6 +55,9 @@ export interface ExtraImage {
 // User schema
 export interface User {
   _id?: string;
+  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   passwordHash: string;
   userName: string;

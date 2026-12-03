@@ -1,0 +1,436 @@
+openapi: 3.0.3
+info:
+  title: Campus Marketplace API
+  version: 1.0.0
+  description: Planned API contract, including operations that may not be implemented yet.
+servers:
+  - url: /api
+    description: Current application
+tags:
+  - name: Listings
+  - name: Authentication
+  - name: Users
+  - name: Uploads
+  - name: Favorites
+    description: Optional features
+
+paths:
+  /listings:
+    get:
+      tags: [Listings]
+      operationId: listListings
+      summary: List available listings
+      parameters:
+        - name: search
+          in: query
+          description: Case-insensitive substring of the listing name. Can be combined with category.
+          schema: { type: string }
+          example: chair
+        - name: category
+          in: query
+          schema: { $ref: '#/components/schemas/Category' }
+          example: electronics
+        - name: sort
+          in: query
+          description: Optional feature. Sort by increasing price or newest first.
+          schema: { type: string, enum: [price_asc, newest] }
+      responses:
+        '200': { $ref: '#/components/responses/ListingCollection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    post:
+      tags: [Listings]
+      operationId: createListing
+      summary: Create a listing or save a draft
+      description: The seller is taken from the session. Omit status to publish immediately.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateListing' }
+      responses:
+        '201':
+          description: Listing created
+          headers:
+            Location:
+              description: URL of the new listing
+              schema: { type: string }
+              example: /api/listings/507f1f77bcf86cd799439012
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListingResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /listings/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ListingId'
+    get:
+      tags: [Listings]
+      operationId: getListing
+      summary: Get listing details
+      description: Available listings are public. Draft and sold listings are visible only to their owner.
+      security:
+        - {}
+        - sessionCookie: []
+      responses:
+        '200': { $ref: '#/components/responses/ListingDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    put:
+      tags: [Listings]
+      operationId: updateListing
+      summary: Update a listing or change its status
+      description: Owner only. Omitted fields are unchanged. A status-only update is allowed, but the resulting listing must meet publish requirements if it is available.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ListingInput'
+                - type: object
+                  minProperties: 1
+            example: { status: sold }
+      responses:
+        '200': { $ref: '#/components/responses/ListingDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      tags: [Listings]
+      operationId: deleteListing
+      summary: Delete a listing (owner only)
+      security:
+        - sessionCookie: []
+      responses:
+        '204': { description: Listing deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /my-listings:
+    get:
+      tags: [Listings]
+      operationId: listMyListings
+      summary: List the current user's listings, including drafts and sold listings
+      security:
+        - sessionCookie: []
+      responses:
+        '200': { $ref: '#/components/responses/ListingCollection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      operationId: register
+      summary: Register a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, userName, password]
+              properties:
+                email: { type: string, format: email }
+                userName: { type: string }
+                password: { type: string, format: password, writeOnly: true }
+      responses:
+        '201': { $ref: '#/components/responses/Account' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Email is already registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      operationId: login
+      summary: Sign in and set an HTTP-only session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password, writeOnly: true }
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie:
+              description: Sets the HTTP-only session cookie.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      operationId: logout
+      summary: Invalidate the current session and clear its cookie
+      security:
+        - {}
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Signed out
+          headers:
+            Set-Cookie:
+              description: Clears the session cookie.
+              schema: { type: string }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/me:
+    get:
+      tags: [Users]
+      operationId: getCurrentUser
+      summary: Get the signed-in user's profile
+      security:
+        - sessionCookie: []
+      responses:
+        '200': { $ref: '#/components/responses/Account' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /uploads/images:
+    post:
+      tags: [Uploads]
+      operationId: uploadListingImage
+      summary: Upload an image and return its URL
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '201':
+          description: Image saved. Use the URL in a listing's imageUrls.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, format: uri }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /users/me/favorites/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ListingId'
+    post:
+      tags: [Favorites]
+      operationId: addFavorite
+      summary: Save a listing to favorites (optional)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Favorite created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [listingId]
+                properties:
+                  listingId: { $ref: '#/components/schemas/Id' }
+        '204': { description: Listing was already saved }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+    delete:
+      tags: [Favorites]
+      operationId: removeFavorite
+      summary: Remove a listing from favorites (optional)
+      security:
+        - sessionCookie: []
+      responses:
+        '204': { description: Favorite removed or already absent }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Browser session set by login. The cookie name is planned.
+
+  parameters:
+    ListingId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+
+  schemas:
+    Id:
+      type: string
+      pattern: '^[0-9a-fA-F]{24}$'
+      example: '507f1f77bcf86cd799439012'
+    Category:
+      type: string
+      enum: [clothes, books, electronics, furniture, dorm-supplies, school-supplies, transportation, other]
+    Condition:
+      type: string
+      enum: [new, like-new, good, fair, poor, 'broken/for parts']
+    Status:
+      type: string
+      enum: [draft, available, sold]
+    ListingFields:
+      type: object
+      properties:
+        name: { type: string, pattern: '\S', example: Calculus Textbook }
+        description: { type: string, example: Lightly used calculus textbook. }
+        price: { type: number, minimum: 0, example: 45 }
+        category: { $ref: '#/components/schemas/Category' }
+        condition: { $ref: '#/components/schemas/Condition' }
+        imageUrls:
+          type: array
+          items: { type: string, format: uri, pattern: '^https?://' }
+        status: { $ref: '#/components/schemas/Status' }
+    ListingInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { $ref: '#/components/schemas/ListingFields/properties/name' }
+        description: { $ref: '#/components/schemas/ListingFields/properties/description' }
+        price: { $ref: '#/components/schemas/ListingFields/properties/price' }
+        category: { $ref: '#/components/schemas/Category' }
+        condition: { $ref: '#/components/schemas/Condition' }
+        imageUrls: { $ref: '#/components/schemas/ListingFields/properties/imageUrls' }
+        status: { $ref: '#/components/schemas/Status' }
+    CreateListing:
+      allOf:
+        - $ref: '#/components/schemas/ListingInput'
+        - oneOf:
+            - title: Save as draft
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [draft] }
+            - title: Publish listing
+              type: object
+              required: [name, price, category, condition]
+              properties:
+                status: { type: string, enum: [available], default: available }
+    Listing:
+      description: An incomplete draft may omit listing fields. Private addresses are not returned.
+      allOf:
+        - $ref: '#/components/schemas/ListingFields'
+        - type: object
+          required: [id, sellerId, status, createdAt, updatedAt]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            sellerId: { $ref: '#/components/schemas/Id' }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    ListingResponse:
+      type: object
+      required: [listing]
+      properties:
+        listing: { $ref: '#/components/schemas/Listing' }
+    UserResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          type: object
+          required: [id, email, userName]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            email: { type: string, format: email }
+            userName: { type: string }
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: INVALID_LISTING }
+            message: { type: string, example: Price must be non-negative. }
+
+  responses:
+    ListingCollection:
+      description: Matching listings; the array is empty if nothing matches.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [listings]
+            properties:
+              listings:
+                type: array
+                items: { $ref: '#/components/schemas/Listing' }
+    ListingDetail:
+      description: Listing details
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ListingResponse' }
+    Account:
+      description: Account details without credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UserResponse' }
+    BadRequest:
+      description: Invalid request body, filters, listing ID, or upload
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Unauthorized:
+      description: Sign-in required or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Forbidden:
+      description: The caller does not have permission to perform this write
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: Listing not found or not visible
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
