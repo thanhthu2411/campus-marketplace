@@ -1,4 +1,4 @@
-import mongoDb from "./db.js"
+import mongoDb from "./db.js";
 import { ObjectId } from "mongodb";
 
 const sampleListing = {
@@ -6,44 +6,40 @@ const sampleListing = {
   sellerId: new ObjectId("507f1f77bcf86cd799439011"), // Replace with an existing user ID
   name: "Calculus Textbook",
   description: "Lightly used calculus textbook with minimal highlighting.",
-  price: 45.00,
+  price: 45.0,
   address: "Student Union, Campus",
   category: "Books",
   condition: "good",
-  imageUrls: [
-    "https://example.com/images/calculus-textbook.jpg"
-  ],
+  imageUrls: ["https://example.com/images/calculus-textbook.jpg"],
   status: "available",
   createdAt: new Date(),
   updatedAt: new Date(),
-  modifiedAt: new Date()
+  modifiedAt: new Date(),
 };
 
 const init = async () => {
-    try {
-        await mongoDb.initDb()
-        await seedListings()
-    } catch(error) {
-        console.error("Seeding failed:", error)
-    } finally {
-        await mongoDb.closeDb()
-    }
-}
+  try {
+    await mongoDb.initDb();
+    await seedListings();
+  } catch (error) {
+    console.error("Seeding failed:", error);
+  } finally {
+    await mongoDb.closeDb();
+  }
+};
 
 const seedListings = async () => {
+  const db = mongoDb.getDb();
 
-    const db = mongoDb.getDb()
+  try {
+    const listings = await db.createCollection("listings");
+    await listings.deleteMany({});
 
-    try {
+    const listingResult = await listings.insertOne(sampleListing);
+    console.log(listingResult.insertedId);
+  } catch (error) {
+    console.error(error);
+  }
+};
 
-        const listings = await db.createCollection("listings")
-        await listings.deleteMany({});
-
-        const listingResult = await listings.insertOne(sampleListing);
-        console.log(listingResult.insertedId)
-    } catch (error) {
-        console.error(error)
-    }
-}
-
-init()
+init();

@@ -1,10 +1,13 @@
 // This file creates the MongoDB connection.
 import { MongoClient, ServerApiVersion } from "mongodb";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const uri = process.env.MONGO_URI;
-const dbName = process.env.MONGO_DATABASE
+const dbName = process.env.MONGO_DATABASE;
 
-console.log(uri, dbName)
+console.log(uri, dbName);
 
 if (!uri) {
   throw new Error("Please add MONGO_URI in .env");
@@ -21,7 +24,6 @@ const client = new MongoClient(uri, {
 let _db: MongoClient | null = null;
 
 const initDb = async () => {
-  
   if (_db) {
     console.log("Db is already initialized");
     return;
@@ -32,7 +34,7 @@ const initDb = async () => {
     _db = client;
     console.log("Connected to MongoDB!");
   } catch (error) {
-    console.error(error)
+    console.error(error);
   }
 };
 
