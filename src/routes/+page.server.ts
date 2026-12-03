@@ -3,5 +3,5 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	const recentListings = await getRecentListings()
-    return recentListings
+    return {recentListings}
 };
