@@ -1,7 +1,12 @@
-// import { getRecentListings } from "#lib/server/services/listings.service.ts";
-// import type { PageServerLoad } from './$types';
+import type { PageLoad } from './$types';
+import {error} from '@sveltejs/kit';
 
-// export const load: PageServerLoad = async ({ params }) => {
-// 	const recentListings = await getRecentListings()
-//     return {recentListings}
-// };
+export const load: PageLoad = async ({fetch, url}) => {
+    const response = await fetch('/api/listings?limit=40')
+    if (!response.ok) {
+        throw error(response.status)
+    }
+
+    const listings = await response.json()
+    return {listings}
+}

@@ -2,8 +2,8 @@
 
 import listingModel from "#lib/server/models/listings.model.ts";
 
-const getListings = async () => {
-  const allListings = await listingModel.getAllListings();
+const getListings = async (limit: number) => {
+  const allListings = await listingModel.getAllListings({limit});
   return allListings;
 };
 
