@@ -2,10 +2,10 @@
 
 import mongoDb from "#lib/server/db.js";
 
-async function getAllListings() {
+async function getAllListings({limit}: {limit: number}) {
   const listingCollection = mongoDb.getDb().collection("listings");
-  const listingResults = await listingCollection.find({}).toArray();
+  const listingResults = await listingCollection.find({}).limit(limit).toArray();
   return listingResults;
 }
 
-export { getAllListings };
+export default { getAllListings };
