@@ -1,38 +1,159 @@
 <!-- This file defines the frontend UI for the home page. -->
 <script lang="ts">
-    import ListingCard from "#lib/components/ListingCard.svelte";
-    import Button from "#lib/components/Button.svelte";
-    import {ArrowRight} from '@lucide/svelte';
-    import type {PageProps} from "./$types";
+  import ListingCard from "#lib/components/ListingCard.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import { Check } from "@lucide/svelte";
+  import type { PageProps } from "./$types";
 
-    let {data}: PageProps = $props();
-    console.log(data)
+  let { data }: PageProps = $props();
 </script>
 
 <section class="home-page">
-    <div class="listings-container">
-        <div class="homepage-heading">
-            <h1>Recent Listings</h1>
-            <Button>View all
-                <ArrowRight/>
-            </Button>
-        </div>
-        <div class="listings-grid">
-            {#if data.listings.length === 0}
-                <p>No listings</p>
-            {:else}
-                {#each data.listings as listing (listing._id)}
-                    <ListingCard listing={listing} seller={listing.seller} />
-                {/each}
-            {/if}
-        </div>
-
+  <div class="listings-container">
+    <div class="homepage-heading">
+      <h1>Recent Listings</h1>
+      <div class="action-container">
+        <Button class="create-btn" text="+ Create"></Button>
+        <a href="/#" class="view-all-link">View all →</a>
+      </div>
     </div>
-    <div class="new-listing-container">
-
+    <div class="listings-grid">
+      {#if data.listings.length === 0}
+        <p>No listings</p>
+      {:else}
+        {#each data.listings as listing (listing._id)}
+          <ListingCard {listing} seller={listing.seller} />
+        {/each}
+      {/if}
     </div>
+  </div>
+  <aside class="create-listing-container bg-[#ffe3d2]">
+    <div class="top">
+      <h2>Create a New Listing</h2>
+      <p>Sell your items or services to fellow students on campus!</p>
+      <Button text="+ Create Listing"></Button>
+    </div>
+    <div class="bottom">
+      <h3>Current Tips</h3>
+      <ul>
+        <li>
+          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+          Set a fair price
+        </li>
+        <li>
+          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+          Choose the right category
+        </li>
+        <li>
+          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+          Add clear photos
+        </li>
+      </ul>
+    </div>
+  </aside>
 </section>
 
 <style>
+  .home-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 76px);
+    overflow: hidden;
+    gap: 2.5rem;
+    margin: 0 auto;
+    max-width: 1200px;
+    padding: 1.5rem 1rem;
+  }
 
+  .listings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  .homepage-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .action-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.8rem;
+    }
+  }
+
+  .action-container :global(.create-btn) {
+    display: none;
+  }
+
+  .listings-grid {
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .create-listing-container {
+    padding: 1.5rem 1rem;
+    border: 1px solid rgba(217, 72, 15, 0.12);
+    border-radius: 8px;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.05),
+      0 10px 15px -3px rgba(217, 72, 15, 0.08);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+
+    .top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid var(--color-base-300);
+      padding: 2rem 0;
+
+      h2 {
+        font-size: 1.4rem;
+        font-weight: bold;
+      }
+    }
+
+    .bottom {
+      h3 {
+        font-weight: bold;
+      }
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+
+        li {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 0.5rem;
+        }
+      }
+    }
+  }
 </style>
