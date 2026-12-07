@@ -22,7 +22,7 @@
                 <p>No listings</p>
             {:else}
                 {#each data.listings as listing (listing.id)}
-                    <ListingCard listing={listing} seller={seller} />
+                    <ListingCard listing={listing} seller={listing.seller} />
                 {/each}
             {/if}
         </div>
