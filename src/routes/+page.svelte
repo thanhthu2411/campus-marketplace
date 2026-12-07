@@ -6,7 +6,7 @@
     import type {PageProps} from "./$types";
 
     let {data}: PageProps = $props();
-    const seller = { name: 'CampusMarket Student' };
+    console.log(data)
 </script>
 
 <section class="home-page">
@@ -21,7 +21,7 @@
             {#if data.listings.length === 0}
                 <p>No listings</p>
             {:else}
-                {#each data.listings as listing (listing.id)}
+                {#each data.listings as listing (listing._id)}
                     <ListingCard listing={listing} seller={listing.seller} />
                 {/each}
             {/if}
