@@ -17,12 +17,14 @@
         <UserRound size={18} aria-hidden="true" />
         <span>{seller.name}</span>
     </div>
+    <span class="card-date">{listing.createdAt.slice(0, 10)}</span>
   </div>
 </div>
 
 <style>
   .card {
     width: 100%;
+    max-width: 220px;
     min-width: 0;
     overflow: hidden;
     background-color: var(--color-base-100);
@@ -78,6 +80,10 @@
     align-items: center;
     gap: 0.4rem;
     color: var(--color-neutral);
+    font-size: 0.875rem;
+  }
+  
+  .card-date {
     font-size: 0.875rem;
   }
 </style>
