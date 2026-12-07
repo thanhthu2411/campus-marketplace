@@ -17,6 +17,7 @@
         <UserRound size={18} aria-hidden="true" />
         <span>{seller.name}</span>
     </div>
+    <p>{listing.createdAt}</p>
   </div>
 </div>
 
