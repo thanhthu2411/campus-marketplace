@@ -7,7 +7,7 @@ import type {Address, Images, ListingCondition, ListingStatus} from "#lib/types/
 async function getAllListings({limit}: { limit: number }) {
     const listingCollection = mongoDb.getDb().collection("listings");
     // const listingResults = await listingCollection.find({}).limit(limit).toArray();
-    const listingResults = listingCollection.aggregate([
+    const listings = listingCollection.aggregate([
         {
             $match: {status: "available"}
         },
@@ -45,7 +45,7 @@ async function getAllListings({limit}: { limit: number }) {
             }
         }
     ]).toArray();
-    return listingResults;
+    return listings;
 }
 
 // Get one listing using its ID

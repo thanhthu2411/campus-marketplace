@@ -4,7 +4,7 @@
   
 </script>
 
-<div class="card">
+<a href={`/listings/${listing._id}`} class="card">
   {#if listing?.images?.primaryMedium}
     <img src={listing.images?.primaryMedium} alt={listing.name}/>
   {:else}
@@ -19,7 +19,7 @@
     </div>
     <span class="card-date">{listing.createdAt.slice(0, 10)}</span>
   </div>
-</div>
+</a>
 
 <style>
   .card {
