@@ -21,7 +21,7 @@
   <Header />
 
   <!-- Page content -->
-  <main class="flex-1 flex flex-col">
+  <main class="flex-1">
     {@render children()}
   </main>
 
