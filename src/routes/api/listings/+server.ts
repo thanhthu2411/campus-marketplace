@@ -32,7 +32,16 @@ export const POST: RequestHandler = async ({ request }) => {
         );
     }
 
-    const result = validate(createListingSchema, data);
+    // remove this when the form only sends fields in openapi.yaml
+    const allowedFields = ["name", "description", "price", "category", "condition", "imageUrls", "status"];
+    const listingData: Record<string, unknown> = {};
+    for (const field of allowedFields) {
+        if (data && data[field] !== undefined) {
+            listingData[field] = data[field];
+        }
+    }
+
+    const result = validate(createListingSchema, listingData);
     if (!result.valid) {
         const message = result.errors
             .filter((e) => e.keyword !== "if")
@@ -45,7 +54,7 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 
     try {
-        const listing = await listingService.createListing(sellerId, data);
+        const listing = await listingService.createListing(sellerId, listingData);
         return Response.json(
             { listing },
             { status: 201, headers: { Location: `/api/listings/${listing.id}` } }
