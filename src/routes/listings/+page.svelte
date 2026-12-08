@@ -1,6 +1,6 @@
-<!-- This file defines the frontend UI for the listings page. -->
+<!-- This file defines the frontend UI for the all listings page. -->
 <script lang="ts">
   
 </script>
 
-<p>Hello Word</p>
+<h2>All Listings</h2>

@@ -38,7 +38,7 @@
             <h1>Recent Listings</h1>
             <div class="action-container">
                 <Button class="create-btn" text="+ Create" onclick={() => isModalOpen=true}></Button>
-                <a href="/#" class="view-all-link">View all →</a>
+                <a href="/listings" class="view-all-link">View all →</a>
             </div>
         </div>
         <div class="listings-grid">
