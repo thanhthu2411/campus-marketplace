@@ -67,4 +67,10 @@ async function getListingById(id: string) {
   return listing;
 }
 
-export default { getAllListings, getListingById };
+async function createListing(listing: object) {
+  const listingCollection = mongoDb.getDb().collection("listings");
+  const result = await listingCollection.insertOne(listing);
+  return result.insertedId;
+}
+
+export default { getAllListings, getListingById, createListing };
