@@ -3,9 +3,33 @@
     import ListingCard from "#lib/components/ListingCard.svelte";
     import Button from "#lib/components/Button.svelte";
     import {Check} from "@lucide/svelte";
+    import ListingModal from "#lib/components/ListingModal.svelte"
     import type {PageProps} from "./$types";
+    import { invalidateAll } from "$app/navigation";
 
     let {data}: PageProps = $props();
+    let isModalOpen = $state(false);
+
+    const handleCancel = () => {
+        isModalOpen = false
+    }
+
+    const handleSubmit = async (formData) => {
+        const res = await fetch("/api/listings", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(formData)
+        })
+
+        if (!res.ok) {
+            return
+        }
+
+        isModalOpen = false
+        invalidateAll() // rerun load() for updated data
+    }
+
+
 </script>
 
 <section class="home-page">
@@ -13,7 +37,7 @@
         <div class="homepage-heading">
             <h1>Recent Listings</h1>
             <div class="action-container">
-                <Button class="create-btn" text="+ Create"></Button>
+                <Button class="create-btn" text="+ Create" onclick={() => isModalOpen=true}></Button>
                 <a href="/#" class="view-all-link">View all →</a>
             </div>
         </div>
@@ -31,7 +55,7 @@
         <div class="top">
             <h2>Create a New Listing</h2>
             <p>Sell your items or services to fellow students on campus!</p>
-            <Button text="+ Create Listing"></Button>
+            <Button text="+ Create Listing" onclick={() => isModalOpen=true}></Button>
         </div>
         <div class="bottom">
             <h3>Current Tips</h3>
@@ -52,6 +76,8 @@
         </div>
     </aside>
 </section>
+<ListingModal open={isModalOpen} onCancel={handleCancel} onSubmit={handleSubmit}/>
+
 
 <style>
     .home-page {
