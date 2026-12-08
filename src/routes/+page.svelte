@@ -57,7 +57,7 @@
     .home-page {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 280px;
-        gap: 2rem;
+        gap: 1.5rem;
         grid-template-rows: minmax(0, 1fr);
         height: calc(100dvh - 76px);
         overflow: hidden;
