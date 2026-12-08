@@ -12,10 +12,10 @@
   interface ListingFormData {
     name: string;
     description: string;
-    price?: number;
+    price: number;
     address?: Address;
     category: ListingCategory;
-    condition?: ListingCondition;
+    condition: ListingCondition;
     images: File[];
   }
 
@@ -128,9 +128,21 @@
       return;
     }
 
-    const numericPrice = price ?? undefined;
-    if (numericPrice !== undefined && (!Number.isFinite(numericPrice) || numericPrice < 0)) {
-      error = 'Price must be zero or greater.';
+    if (!condition) {
+      error = 'Please select a condition.';
+      return;
+    }
+
+    // Price is required and cannot be negative
+    const numericPrice = price;
+
+    if (
+      numericPrice === undefined ||
+      numericPrice === null ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice < 0
+    ) {
+      error = 'Please enter a valid price of zero or greater.';
       return;
     }
 
@@ -174,7 +186,7 @@
       price: numericPrice,
       address,
       category,
-      condition: condition || undefined,
+      condition: condition as ListingCondition,
       images
     });
   }
@@ -232,7 +244,7 @@
 
         <!-- Price -->
         <div class="listing-field">
-          <label for="listing-price">Price ($)</label>
+          <label for="listing-price">Price ($) *</label>
           <input
             id="listing-price"
             class="input input-bordered"
@@ -240,6 +252,7 @@
             min="0"
             step="0.01"
             bind:value={price}
+            required
           />
         </div>
 
@@ -261,11 +274,12 @@
 
         <!-- Condition -->
         <div class="listing-field">
-          <label for="listing-condition">Condition (optional)</label>
+          <label for="listing-condition">Condition *</label>
           <select
             id="listing-condition"
             class="select select-bordered"
             bind:value={condition}
+            required
           >
             <option value="">Select condition</option>
             {#each conditions as item}
