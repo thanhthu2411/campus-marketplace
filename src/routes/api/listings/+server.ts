@@ -5,17 +5,23 @@ import type { RequestHandler } from "./$types";
 import {error} from "@sveltejs/kit"
 import { ObjectId } from "mongodb";
 
+export const GET: RequestHandler = async ({ url }) => {
+  const limitParam = url.searchParams.get("limit");
+  const limit = limitParam === null ? undefined : Number(limitParam);
 
-export const GET: RequestHandler = async({url}) => {
-    const limit = Number(url.searchParams.get("limit") ?? 30);
+  if (limit !== undefined && (!Number.isInteger(limit) || limit <= 0)) {
+    throw error(400, "limit must be a positive integer");
+  }
 
-    try {
-        const listings = await listingService.getListings(limit)
-        return Response.json(listings)
-    } catch(err) {
-        console.error(err)
-        throw error(500, "Failed to get listings")
-    }
+  try {
+    const listings = await listingService.getListings({ limit });
+    return Response.json(listings);
+  } catch (err) {
+    console.error(err);
+    throw error(500, "Failed to get listings");
+  }
+};
+
 }
 
 export const POST: RequestHandler = async ({ request }) => {
