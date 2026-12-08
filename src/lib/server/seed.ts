@@ -13,7 +13,7 @@ const sampleUsers = [
     firstName: "John",
     lastName: "Doe",
     email: "john@example.com",
-    passwordHash: "seed-placeholder-hash", // not a real hash
+    passwordHash: "seed-placeholder-hash", 
     userName: "johndoe",
     createdAt: now,
     modifiedAt: now,

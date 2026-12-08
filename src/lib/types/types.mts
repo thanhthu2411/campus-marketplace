@@ -7,7 +7,7 @@ export interface Listing {
   name: string;
   images?: Images;
   description?: string;
-  price?: number;
+  price: number;
   address?: Address;
   condition?: ListingCondition;
   status: ListingStatus;
