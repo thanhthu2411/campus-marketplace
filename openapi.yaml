@@ -131,7 +131,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '500': { $ref: '#/components/responses/ServerError' }
 
-  /auth/register:
+  /auth/sign-up/email:
     post:
       tags: [Authentication]
       operationId: register
@@ -142,23 +142,33 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties: false
-              required: [email, userName, password]
+              required: [name, firstName, lastName, email, password]
               properties:
+                name: { type: string }
+                firstName: { type: string }
+                lastName: { type: string }
                 email: { type: string, format: email }
-                userName: { type: string }
                 password: { type: string, format: password, writeOnly: true }
       responses:
-        '201': { $ref: '#/components/responses/Account' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '409':
-          description: Email is already registered
+        '200':
+          description: Account created
+          headers:
+            Set-Cookie:
+              description: Sets the HTTP-only session cookie when automatic sign-in is enabled.
+              schema: { type: string }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
-        '500': { $ref: '#/components/responses/ServerError' }
+              schema:
+                type: object
+                required: [user, token]
+                properties:
+                  user: { $ref: '#/components/schemas/AuthUser' }
+                  token: { type: string, nullable: true }
+        '400': { $ref: '#/components/responses/AuthError' }
+        '422': { $ref: '#/components/responses/AuthError' }
+        '500': { $ref: '#/components/responses/AuthError' }
 
-  /auth/login:
+  /auth/sign-in/email:
     post:
       tags: [Authentication]
       operationId: login
@@ -169,11 +179,12 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties: false
               required: [email, password]
               properties:
                 email: { type: string, format: email }
                 password: { type: string, format: password, writeOnly: true }
+                rememberMe: { type: boolean, default: true }
+                callbackURL: { type: string }
       responses:
         '200':
           description: Signed in
@@ -183,12 +194,19 @@ paths:
               schema: { type: string }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/UserResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+              schema:
+                type: object
+                required: [user, token, redirect]
+                properties:
+                  user: { $ref: '#/components/schemas/AuthUser' }
+                  token: { type: string }
+                  redirect: { type: boolean }
+                  url: { type: string }
+        '400': { $ref: '#/components/responses/AuthError' }
+        '401': { $ref: '#/components/responses/AuthError' }
+        '500': { $ref: '#/components/responses/AuthError' }
 
-  /auth/logout:
+  /auth/sign-out:
     post:
       tags: [Authentication]
       operationId: logout
@@ -197,13 +215,20 @@ paths:
         - {}
         - sessionCookie: []
       responses:
-        '204':
+        '200':
           description: Signed out
           headers:
             Set-Cookie:
               description: Clears the session cookie.
               schema: { type: string }
-        '500': { $ref: '#/components/responses/ServerError' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean, example: true }
+        '500': { $ref: '#/components/responses/AuthError' }
 
   /users/me:
     get:
@@ -288,8 +313,8 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: session
-      description: Browser session set by login. The cookie name is planned.
+      name: better-auth.session_token
+      description: Browser session set by Better Auth. Secure deployments can prefix this cookie name with __Secure-.
 
   parameters:
     ListingId:
@@ -365,6 +390,19 @@ components:
       required: [listing]
       properties:
         listing: { $ref: '#/components/schemas/Listing' }
+    AuthUser:
+      type: object
+      required: [id, email, name, firstName, lastName, emailVerified, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        name: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        emailVerified: { type: boolean }
+        image: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     UserResponse:
       type: object
       required: [user]
@@ -388,6 +426,15 @@ components:
             message: { type: string, example: Price must be non-negative. }
 
   responses:
+    AuthError:
+      description: Error returned by Better Auth
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string }
+              message: { type: string }
     ListingCollection:
       description: Matching listings; the array is empty if nothing matches.
       content:

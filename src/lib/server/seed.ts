@@ -1,4 +1,4 @@
-import mongoDb from "./db.js";
+import mongodb from "./db.js";
 import { ObjectId } from "mongodb";
 
 const user1Id = new ObjectId("507f1f77bcf86cd799439011");
@@ -132,22 +132,21 @@ const sampleListings = [
   },
 ];
 
-
 const init = async () => {
   try {
-    await mongoDb.initDb();
+    await mongodb.initDb();
     await seedUsers();
     await seedListings();
   } catch (error) {
     console.error("Seeding failed:", error);
     process.exitCode = 1;
   } finally {
-    await mongoDb.closeDb();
+    await mongodb.closeDb();
   }
 };
 
 const resetCollection = async (name: string) => {
-  const db = mongoDb.getDb();
+  const db = mongodb.getDb();
   try {
     await db.collection(name).drop();
   } catch {

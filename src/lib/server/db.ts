@@ -32,17 +32,13 @@ const initDb = async () => {
     _db = client;
     console.log("Connected to MongoDB!");
   } catch (error) {
-    console.error(error);
+    throw error;
   }
 };
 
-const getDb = () => {
-  if (!_db) {
-    throw Error("Db not initialized");
-  }
+const getClient = () => client;
 
-  return _db.db(dbName);
-};
+const getDb = () => client.db(dbName);
 
 const closeDb = async () => {
   if (_db) {
@@ -56,6 +52,7 @@ const closeDb = async () => {
 
 export default {
   initDb,
+  getClient,
   getDb,
   closeDb,
 };
