@@ -7,8 +7,6 @@ dotenv.config();
 const uri = process.env.MONGO_URI;
 const dbName = process.env.MONGO_DATABASE;
 
-console.log(uri, dbName);
-
 if (!uri) {
   throw new Error("Please add MONGO_URI in .env");
 }
@@ -34,17 +32,13 @@ const initDb = async () => {
     _db = client;
     console.log("Connected to MongoDB!");
   } catch (error) {
-    console.error(error);
+    throw error;
   }
 };
 
-const getDb = () => {
-  if (!_db) {
-    throw Error("Db not initialized");
-  }
+const getClient = () => client;
 
-  return _db.db(dbName);
-};
+const getDb = () => client.db(dbName);
 
 const closeDb = async () => {
   if (_db) {
@@ -58,6 +52,7 @@ const closeDb = async () => {
 
 export default {
   initDb,
+  getClient,
   getDb,
   closeDb,
 };

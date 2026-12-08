@@ -1,4 +1,4 @@
-import mongoDb from "./db.js";
+import mongodb from "./db.js";
 import { ObjectId } from "mongodb";
 
 const sampleListingInput = {
@@ -23,18 +23,19 @@ const sampleListing = {
 
 const init = async () => {
   try {
-    await mongoDb.initDb();
+    await mongodb.initDb();
     await seedListings();
   } catch (error) {
     console.error("Seeding failed:", error);
     process.exitCode = 1;
   } finally {
-    await mongoDb.closeDb();
+    await mongodb.closeDb();
   }
 };
 
 const seedListings = async () => {
-  const db = mongoDb.getDb();
+  const client = mongodb.getClient();
+  const db = client.db();
 
   try {
     const listings = await db.createCollection("listings");
