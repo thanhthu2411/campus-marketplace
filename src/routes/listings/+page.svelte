@@ -21,3 +21,40 @@
         </div>
     </div>
 </section>
+
+<style>
+    .all-listings-page {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        height: calc(100dvh - 76px);
+        overflow: hidden;
+        margin: 0 auto;
+        max-width: 1200px;
+        padding: 1.5rem 1rem;
+    }
+    
+    .listings-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 0;
+    }
+
+    h1 {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .listings-grid {
+        overflow-y: auto;
+        min-height: 0;
+        flex: 1;
+
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-auto-rows: max-content;
+        align-content: start;
+        gap: 1rem;
+    }
+    
+</style>

@@ -123,6 +123,12 @@
         display: none;
     }
 
+    .view-all-link {
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
     .listings-grid {
         overflow-y: auto;
         min-height: 0;
