@@ -1,11 +1,76 @@
 // This file contains database operations for marketplace listings.
 
-import mongodb from "#lib/server/db.js";
+import mongoDb from "#lib/server/db.js";
+import { ObjectId } from "mongodb";
+import type {
+  Address,
+  Images,
+  ListingCondition,
+  ListingStatus,
+} from "#lib/types/types.mts";
 
-async function getAllListings() {
-  const listingCollection = mongodb.getDb().collection("listings");
-  const listingResults = await listingCollection.find({}).toArray();
-  return listingResults;
+async function getAllListings({ limit }: { limit?: number }) {
+  const listingCollection = mongoDb.getDb().collection("listings");
+  const pipeline: any[] = [
+    {
+      $match: { status: "available" },
+    },
+    {
+      $sort: { createdAt: -1 },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "sellerId",
+        foreignField: "_id",
+        as: "seller",
+      },
+    },
+    {
+      $unwind: "$seller",
+    },
+    {
+      $project: {
+        "seller._id": 1,
+        "seller.name": 1,
+        name: 1,
+        category: 1,
+        images: 1,
+        description: 1,
+        price: 1,
+        address: 1,
+        condition: 1,
+        status: 1,
+        createdAt: 1,
+        modifiedAt: 1,
+      },
+    },
+  ];
+
+  if (limit !== undefined) {
+    pipeline.push({ $limit: limit });
+  }
+  return listingCollection.aggregate(pipeline).toArray();
 }
 
-export { getAllListings };
+// Get one listing using its ID
+async function getListingById(id: string) {
+  const listingCollection = mongoDb.getDb().collection<{
+    _id: string | ObjectId;
+    sellerId: string | ObjectId;
+  }>("listings");
+
+  const listing = await listingCollection.findOne({
+    _id: { $in: [id, new ObjectId(id)] },
+  });
+
+  return listing;
+}
+
+async function createListing(listing: object) {
+  const listingCollection = mongoDb.getDb().collection("listings");
+  const result = await listingCollection.insertOne(listing);
+  return result.insertedId;
+}
+
+export default { getAllListings, getListingById, createListing };
