@@ -67,10 +67,26 @@ async function getListingById(id: string) {
   return listing;
 }
 
+// Get all listings belonging to a seller, including available and sold
+async function getListingsBySellerId(sellerId: ObjectId) {
+  const listingCollection = mongoDb.getDb().collection("listings");
+
+  return listingCollection
+    .find({ sellerId })
+    .sort({ createdAt: -1 })
+    .toArray();
+}
+
+
 async function createListing(listing: object) {
   const listingCollection = mongoDb.getDb().collection("listings");
   const result = await listingCollection.insertOne(listing);
   return result.insertedId;
 }
 
-export default { getAllListings, getListingById, createListing };
+export default {
+  getAllListings,
+  getListingById,
+  getListingsBySellerId,
+  createListing
+};
