@@ -1,0 +1,235 @@
+
+/* Listings page */
+.my-listings-page {
+  background-color: var(--color-base-200);
+  color: var(--color-base-content);
+  padding: 48px 40px 64px;
+  min-height: 65vh;
+}
+
+.my-listings-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Page heading */
+.my-listings-heading {
+  margin-bottom: 30px;
+}
+
+.my-listings-heading h1 {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.my-listings-heading p {
+  font-size: 17px;
+  color: var(--color-neutral);
+}
+
+/* Create button */
+.create-listing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 430px;
+  min-height: 54px;
+  padding: 12px 24px;
+  margin-bottom: 36px;
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+  border: none;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.create-listing-button span {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Disabled button */
+.create-listing-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* Listing filter */
+.listings-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.listings-toolbar h2 {
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.listings-divider {
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-base-300);
+}
+
+.listings-status-filter {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 999px;
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.listings-status-filter:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Empty state */
+.listings-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 65px 24px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 16px;
+  background-color: var(--color-base-100);
+  text-align: center;
+}
+
+.empty-state-icon {
+  font-size: 42px;
+}
+
+.listings-empty-state h3 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.listings-empty-state p {
+  color: var(--color-neutral);
+  font-size: 15px;
+}
+
+/* Listing grid */
+.my-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* Listing card */
+.my-listing-item {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-base-300);
+  border-radius: 14px;
+  background-color: var(--color-base-100);
+}
+
+/* Available or sold */
+.my-listing-status {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: #e2f3d8;
+  color: #2f6b25;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.my-listing-status.sold {
+  background-color: #ffe3d2;
+  color: #a65320;
+}
+
+/* View details */
+.my-listing-details {
+  display: block;
+  margin: 0 16px 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-base-content);
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.my-listing-details:hover {
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.my-listing-details:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .my-listings-page {
+    padding: 36px 24px 48px;
+  }
+
+  .my-listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .my-listings-page {
+    padding: 28px 16px 40px;
+  }
+
+  .my-listings-heading h1 {
+    font-size: 32px;
+  }
+
+  .my-listings-heading p {
+    font-size: 15px;
+  }
+
+  .create-listing-button {
+    max-width: none;
+  }
+
+  .listings-toolbar {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .listings-divider {
+    display: none;
+  }
+
+  .listings-toolbar h2 {
+    width: 100%;
+  }
+
+  .listings-status-filter {
+    width: 100%;
+  }
+
+  .my-listings-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,10 +1,50 @@
 // This file contains business logic for marketplace listings.
 
 import listingModel from "#lib/server/models/listings.model.ts";
+import sellerModel from "#lib/server/models/sellers.model.ts";
+import { ObjectId } from "mongodb";
 
 const getListings = async (limit: number) => {
   const allListings = await listingModel.getAllListings({limit});
   return allListings;
 };
 
-export default { getListings };
+// Get a single listing by its ID
+const getListingById = async (id: string) => {
+  const listing = await listingModel.getListingById(id);
+
+  if (!listing) {
+    return null;
+  }
+
+  const seller = await sellerModel.getSellerById(listing.sellerId);
+
+  return {
+    ...listing,
+    seller
+  };
+};
+
+const createListing = async (sellerId: ObjectId, data: Record<string, unknown>) => {
+  const now = new Date();
+
+  const newListing = {
+    ...data,
+    sellerId,
+    status: data.status ?? "available",
+    createdAt: now,
+    updatedAt: now,
+    modifiedAt: now,
+  };
+
+  const newId = await listingModel.createListing({ ...newListing });
+
+  const { modifiedAt, ...listing } = newListing;
+  return {
+    ...listing,
+    id: newId.toString(),
+    sellerId: sellerId.toString(),
+  };
+};
+
+export default { getListings, getListingById, createListing };

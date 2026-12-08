@@ -7,8 +7,6 @@ dotenv.config();
 const uri = process.env.MONGO_URI;
 const dbName = process.env.MONGO_DATABASE;
 
-console.log(uri, dbName);
-
 if (!uri) {
   throw new Error("Please add MONGO_URI in .env");
 }
