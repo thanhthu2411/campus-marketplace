@@ -1,11 +1,42 @@
 
 <script lang="ts">
 import ListingCard from '../../lib/components/ListingCard.svelte';
+import ListingModal from '../../lib/components/ListingModal.svelte';
 import type { Listing } from '../../lib/types/types.mts';
+import { invalidateAll } from '$app/navigation';
 import '../../css/Listing.css';
 
   // User listings will be connected later
   let listings: Listing[] = $state([]);
+
+  let isModalOpen = $state(false);
+
+  const handleCancel = () => {
+    isModalOpen = false;
+  };
+
+  const handleSubmit = async (formData: {
+    name: string;
+    description: string;
+    price?: number;
+    address?: Listing['address'];
+    category: Listing['category'];
+    condition?: Listing['condition'];
+    images: File[];
+  }) => {
+    const res = await fetch('/api/listings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData)
+    });
+
+    if (!res.ok) {
+      return;
+    }
+
+    isModalOpen = false;
+    await invalidateAll();
+  };
 
   // Keep track of the selected status
   let selectedStatus = $state('all');
@@ -38,8 +69,7 @@ import '../../css/Listing.css';
     <button
       type="button"
       class="create-listing-button"
-      disabled
-      title="Create Listing will be available soon"
+      onclick={() => isModalOpen = true}
     >
       <span aria-hidden="true">+</span>
       Create New Listing
@@ -108,3 +138,9 @@ import '../../css/Listing.css';
 
   </div>
 </section>
+
+<ListingModal
+  open={isModalOpen}
+  onCancel={handleCancel}
+  onSubmit={handleSubmit}
+/>
