@@ -22,7 +22,6 @@ export const GET: RequestHandler = async ({ url }) => {
   }
 };
 
-}
 
 export const POST: RequestHandler = async ({ request }) => {
     //  get the seller from the logged-in user when auth (P2-04) is done
