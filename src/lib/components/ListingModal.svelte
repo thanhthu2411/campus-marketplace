@@ -5,19 +5,10 @@
     Listing,
     ListingCategory,
     ListingCondition,
-    Address
+    Address,
+    ListingFormData
   } from '../types/types.mts';
 
-  // Form data
-  interface ListingFormData {
-    name: string;
-    description: string;
-    price: number;
-    address?: Address;
-    category: ListingCategory;
-    condition: ListingCondition;
-    images: File[];
-  }
 
   // Modal properties
   interface Props {

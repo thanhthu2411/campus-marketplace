@@ -131,6 +131,16 @@ export interface PhoneNumber {
   number: string;
 }
 
+export interface ListingFormData {
+    name: string;
+    description: string;
+    price: number;
+    address?: Address;
+    category: ListingCategory;
+    condition: ListingCondition;
+    images: File[];
+  }
+
 
 
 
