@@ -21,13 +21,13 @@
   let profileOpen = $state(false);
 
   // Header links
-  const navLinks = [
+  let navLinks = $derived([
     { label: 'Home', href: '/' },
     { label: 'Browse', href: '/listings' },
     { label: 'My Listings', href: user ?  '/my-listings' : '/login' },
     // { label: 'Messages', href: '/messages' },
     // { label: 'Favorites', href: '/favorites' }
-  ];
+  ]);
 
   // Check active page
   function isActive(href: string) {
