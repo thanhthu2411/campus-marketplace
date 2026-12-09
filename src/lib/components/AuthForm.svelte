@@ -1,18 +1,23 @@
 <script lang="ts">
-  import Button from './Button.svelte';
-  import { validateName, validateEmail, validatePassword } from '#lib/auth/validation.ts';
+  import Button from "./Button.svelte";
+  import {
+    validateName,
+    validateEmail,
+    validatePassword,
+  } from "#lib/auth/validation.ts";
+  import { goto } from "$app/navigation";
 
-  let { mode }: { mode: 'login' | 'signup' } = $props();
+  let { mode }: { mode: "login" | "signup" } = $props();
 
-  let isSignup = $derived(mode === 'signup');
+  let isSignup = $derived(mode === "signup");
 
-  let name = $state('');
-  let email = $state('');
-  let password = $state('');
+  let name = $state("");
+  let email = $state("");
+  let password = $state("");
 
-  let nameError = $state('');
-  let emailError = $state('');
-  let passwordError = $state('');
+  let nameError = $state("");
+  let emailError = $state("");
+  let passwordError = $state("");
 
   function checkName() {
     nameError = validateName(name);
@@ -26,11 +31,15 @@
     passwordError = validatePassword(password, isSignup);
   }
 
-  function handleSubmit(event: SubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-
+    let firstName;
+    let lastName;
     if (isSignup) {
       checkName();
+      const parts = name.trim().split(/\s+/);
+      firstName = parts[0] ?? "";
+      lastName = parts.slice(1).join(" ");
     }
     checkEmail();
     checkPassword();
@@ -39,7 +48,36 @@
       return;
     }
 
-    // need to connect to auth API
+    const response = isSignup
+      ? await fetch("/api/auth/sign-up/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            firstName,
+            lastName,
+            email,
+            password,
+          }),
+        })
+      : await fetch("/api/auth/sign-in/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        });
+
+    if (!response.ok) {
+      console.error("Authentication failed:", await response.json());
+      return;
+    }
+
+    await goto("/", {
+      invalidateAll: true,
+      replaceState: true,
+    });
   }
 </script>
 
@@ -47,7 +85,9 @@
   <div>
     {#if isSignup}
       <h1 class="text-4xl font-extrabold">Create your account</h1>
-      <p class="text-neutral mt-2">Start selling and browsing in under a minute.</p>
+      <p class="text-neutral mt-2">
+        Start selling and browsing in under a minute.
+      </p>
     {:else}
       <h1 class="text-4xl font-extrabold">Welcome back</h1>
       <p class="text-neutral mt-2">Log in to keep selling and browsing.</p>
@@ -114,7 +154,7 @@
     <Button
       type="submit"
       class="btn-primary btn-lg rounded-full w-full justify-center mt-1"
-      text={isSignup ? 'Create account' : 'Log in'}
+      text={isSignup ? "Create account" : "Log in"}
     />
   </form>
 </div>

@@ -20,9 +20,17 @@ async function getAllListings({ limit }: { limit?: number }) {
     },
     {
       $lookup: {
-        from: "users",
-        localField: "sellerId",
-        foreignField: "_id",
+        from: "user",
+        let: { sellerId: "$sellerId" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $eq: [{ $toString: "$_id" }, "$$sellerId"],
+              },
+            },
+          },
+        ],
         as: "seller",
       },
     },
