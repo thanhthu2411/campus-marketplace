@@ -24,9 +24,9 @@
   const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'Browse', href: '/listings' },
-    { label: 'My Listings', href: '/my-listings' },
-    { label: 'Messages', href: '/messages' },
-    { label: 'Favorites', href: '/favorites' }
+    { label: 'My Listings', href: user ?  '/my-listings' : '/login' },
+    // { label: 'Messages', href: '/messages' },
+    // { label: 'Favorites', href: '/favorites' }
   ];
 
   // Check active page
