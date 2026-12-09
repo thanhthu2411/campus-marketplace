@@ -74,7 +74,10 @@
       return;
     }
 
-    await goto("/")
+    await goto("/", {
+      invalidateAll: true,
+      replaceState: true,
+    });
   }
 </script>
 
