@@ -8,6 +8,12 @@ const getListings = async ({ limit }: { limit?: number } = {}) => {
   return allListings;
 };
 
+// Get listings belonging to a specific seller
+const getListingsBySellerId = async (sellerId: string) => {
+  return await listingModel.getListingsBySellerId(sellerId);
+};
+
+
 // Get a single listing by its ID
 const getListingById = async (id: string) => {
   const listing = await listingModel.getListingById(id);
@@ -46,4 +52,9 @@ const createListing = async (sellerId: string, data: Record<string, unknown>) =>
   };
 };
 
-export default { getListings, getListingById, createListing };
+export default {
+  getListings,
+  getListingsBySellerId,
+  getListingById,
+  createListing
+};
