@@ -31,6 +31,16 @@
       replaceState: true,
     });
   };
+
+
+  const handleOpenModal = () => {
+    if (!data.user) {
+        goto("/login")
+        return
+    }
+
+    isModalOpen = true;
+  }
 </script>
 
 <section class="home-page">
@@ -41,7 +51,7 @@
         <Button
           class="create-btn"
           text="+ Create"
-          onclick={() => (isModalOpen = true)}
+          onclick={handleOpenModal}
         ></Button>
         <a href="/listings" class="view-all-link">View all →</a>
       </div>
@@ -60,7 +70,7 @@
     <div class="top">
       <h2>Create a New Listing</h2>
       <p>Sell your items or services to fellow students on campus!</p>
-      <Button text="+ Create Listing" onclick={() => (isModalOpen = true)}
+      <Button text="+ Create Listing" onclick={handleOpenModal}
       ></Button>
     </div>
     <div class="bottom">
