@@ -76,7 +76,7 @@ async function getListingById(id: string) {
 }
 
 // Get all listings belonging to a seller, including available and sold
-async function getListingsBySellerId(sellerId: ObjectId) {
+async function getListingsBySellerId(sellerId: string) {
   const listingCollection = mongoDb.getDb().collection("listings");
 
   return listingCollection

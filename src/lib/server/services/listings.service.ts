@@ -9,7 +9,7 @@ const getListings = async ({ limit }: { limit?: number } = {}) => {
 };
 
 // Get listings belonging to a specific seller
-const getListingsBySellerId = async (sellerId: ObjectId) => {
+const getListingsBySellerId = async (sellerId: string) => {
   return await listingModel.getListingsBySellerId(sellerId);
 };
 
