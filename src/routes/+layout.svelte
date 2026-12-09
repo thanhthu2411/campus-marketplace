@@ -8,7 +8,7 @@
   import Header from '../lib/components/Header.svelte';
   import Footer from '../lib/components/Footer.svelte';
 
-  let { children }: LayoutProps = $props();
+  let { children, data }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -18,7 +18,7 @@
 <div class="min-h-screen flex flex-col">
 
   <!-- Header -->
-  <Header />
+  <Header user={data.user} />
 
   <!-- Page content -->
   <main class="flex-1">
