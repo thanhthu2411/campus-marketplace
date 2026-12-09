@@ -7,9 +7,9 @@ export interface Listing {
   name: string;
   images?: Images;
   description?: string;
-  price?: number;
+  price: number;
   address?: Address;
-  condition?: ListingCondition;
+  condition: ListingCondition;
   status: ListingStatus;
   createdAt: Date;
   modifiedAt: Date;
@@ -130,6 +130,16 @@ export interface PhoneNumber {
   type: string;
   number: string;
 }
+
+export interface ListingFormData {
+    name: string;
+    description: string;
+    price: number;
+    address?: Address;
+    category: ListingCategory;
+    condition: ListingCondition;
+    images: File[];
+  }
 
 
 

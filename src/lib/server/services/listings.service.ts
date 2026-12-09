@@ -2,7 +2,6 @@
 
 import listingModel from "#lib/server/models/listings.model.ts";
 import sellerModel from "#lib/server/models/sellers.model.ts";
-import { ObjectId } from "mongodb";
 
 const getListings = async ({ limit }: { limit?: number } = {}) => {
   const allListings = await listingModel.getAllListings({ limit });
@@ -31,7 +30,7 @@ const getListingById = async (id: string) => {
   };
 };
 
-const createListing = async (sellerId: ObjectId, data: Record<string, unknown>) => {
+const createListing = async (sellerId: string, data: Record<string, unknown>) => {
   const now = new Date();
 
   const newListing = {

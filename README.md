@@ -80,12 +80,12 @@ The collection response uses the same listing objects inside `listings`. Incompl
 
 | Method and path | Request and access | Success response |
 | --- | --- | --- |
-| `POST /api/auth/register` | Send `email`, `userName`, and `password`. The server stores only a password hash. | `201` with `{ "user": {...} }`. |
-| `POST /api/auth/login` | Send `email` and `password`. | `200` with `{ "user": {...} }`; sets an HTTP-only session cookie. |
-| `POST /api/auth/logout` | No request body. Invalidates the current session and clears its cookie. | `204` with no response body. |
+| `POST /api/auth/sign-up/email` | Send `name`, `firstName`, `lastName`, `email`, and `password`. | `200` with `{ "user": {...}, "token": "..." }`. With automatic sign-in enabled, also sets an HTTP-only session cookie. |
+| `POST /api/auth/sign-in/email` | Send `email` and `password`. | `200` with `{ "user": {...}, "token": "...", "redirect": false }` when no callback URL is supplied; sets an HTTP-only session cookie. |
+| `POST /api/auth/sign-out` | No request body required. Ends the current session and clears its cookie. | `200` with `{ "success": true }`. |
 | `GET /api/users/me` | Sign-in required. | `200` with `{ "user": {...} }` for the current user. |
 
-Use `id`, `email`, and `userName` for the returned account information. Never return `password` or `passwordHash`.
+The frontend can call these Better Auth routes with same-origin `fetch`; it does not need the client SDK. Better Auth auth responses use `name`, `firstName`, and `lastName` rather than `userName`. The planned `/api/users/me` profile returns `id`, `email`, and `userName`. Neither response includes passwords or password hashes.
 
 ### Image uploads
 
@@ -95,7 +95,7 @@ Use `id`, `email`, and `userName` for the returned account information. Never re
 
 ### Errors
 
-Use one JSON shape across endpoints:
+Use one JSON shape across marketplace endpoints. Better Auth's built-in endpoints return their own errors, such as a top-level `code` and `message`; duplicate sign-up returns `422` with the current configuration.
 
 ```json
 {
@@ -112,7 +112,6 @@ Use one JSON shape across endpoints:
 | `401` | Sign-in required or login credentials are invalid. |
 | `403` | A signed-in caller cannot perform the requested write. |
 | `404` | The requested listing does not exist or is not visible to the caller. |
-| `409` | The email is already registered. |
 | `500` | An unexpected server error; do not expose internal error details. |
 
 ### Optional features
