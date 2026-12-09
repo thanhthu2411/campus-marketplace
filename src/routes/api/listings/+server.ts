@@ -3,7 +3,6 @@ import createListingSchema from "#lib/server/schemas/createListing.schema.ts";
 import { validate } from "#lib/utils.ts";
 import type { RequestHandler } from "./$types";
 import { error } from "@sveltejs/kit";
-import { ObjectId } from "mongodb";
 
 export const GET: RequestHandler = async ({ url }) => {
   const limitParam = url.searchParams.get("limit");
@@ -22,10 +21,19 @@ export const GET: RequestHandler = async ({ url }) => {
   }
 };
 
-export const POST: RequestHandler = async ({ request }) => {
-  //  get the seller from the logged-in user when auth (P2-04) is done
-  const sellerId = new ObjectId("507f1f77bcf86cd799439011");
+export const POST: RequestHandler = async ({ request, locals }) => {
+  const user = locals.authSession?.user;
 
+  if (!user) {
+    return Response.json(
+      {
+        error: { code: "UNAUTHORIZED", message: "Sign in required" },
+      },
+      { status: 401 },
+    );
+  }
+  const sellerId = user.id;
+  console.log(user)
   let data;
   try {
     data = await request.json();

@@ -20,9 +20,9 @@ async function getAllListings({ limit }: { limit?: number }) {
     },
     {
       $lookup: {
-        from: "users",
+        from: "user",
         localField: "sellerId",
-        foreignField: "_id",
+        foreignField: "id",
         as: "seller",
       },
     },

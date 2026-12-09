@@ -8,7 +8,7 @@ async function getSellerById(sellerId: string | ObjectId) {
     _id: string | ObjectId;
     name: string;
     userName: string;
-  }>("users");
+  }>("user");
 
   const id = sellerId.toString();
 
@@ -20,7 +20,7 @@ async function getSellerById(sellerId: string | ObjectId) {
 
   const seller = await users.findOne(
     { _id: { $in: possibleIds } },
-    { projection: { name: 1, userName: 1 } }
+    { projection: { name: 1, userName: 1, id: 1 } }
   );
 
   if (!seller) {
