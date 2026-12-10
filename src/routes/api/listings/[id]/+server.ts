@@ -2,6 +2,8 @@ import listingService from "#lib/server/services/listings.service.ts";
 import type { RequestHandler } from "./$types";
 import { error } from "@sveltejs/kit";
 import { ObjectId } from "mongodb";
+import updateListingSchema from "#lib/server/schemas/updateListing.schema.ts";
+import { validate } from "#lib/utils.ts";
 
 export const GET: RequestHandler = async ({ params }) => {
   const { id } = params;
@@ -26,5 +28,97 @@ export const GET: RequestHandler = async ({ params }) => {
 
     console.error(err);
     throw error(500, "Failed to get listing");
+  }
+};
+
+export const PUT: RequestHandler = async ({ params, request, locals }) => {
+  // user must be signed in
+  const user = locals.authSession?.user;
+  if (!user) {
+    return Response.json(
+      { error: { code: "UNAUTHORIZED", message: "Sign in required" } },
+      { status: 401 },
+    );
+  }
+
+  // listing ID must be a valid MongoDB ID
+  const { id } = params;
+  if (!/^[0-9a-fA-F]{24}$/.test(id) || !ObjectId.isValid(id)) {
+    return Response.json(
+      { error: { code: "INVALID_ID", message: "Invalid listing ID." } },
+      { status: 400 },
+    );
+  }
+
+  // body must be JSON
+  let data;
+  try {
+    data = await request.json();
+  } catch {
+    return Response.json(
+      { error: { code: "INVALID_JSON", message: "Request body must be JSON." } },
+      { status: 400 },
+    );
+  }
+
+  // check the fields that were sent
+  const result = validate(updateListingSchema, data);
+  if (!result.valid) {
+    const message = result.errors
+      .map((e) => `${e.instancePath || "body"} ${e.message}`)
+      .join(", ");
+    return Response.json(
+      { error: { code: "INVALID_LISTING", message } },
+      { status: 400 },
+    );
+  }
+
+  try {
+    // find the listing
+    const listing = await listingService.getListingById(id);
+    if (!listing) {
+      return Response.json(
+        { error: { code: "NOT_FOUND", message: "Listing not found." } },
+        { status: 404 },
+      );
+    }
+
+    // only the owner can update it
+    if (String(listing.sellerId) !== user.id) {
+      return Response.json(
+        { error: { code: "FORBIDDEN", message: "You can only edit your own listings." } },
+        { status: 403 },
+      );
+    }
+
+    // available listing needs all the publish fields
+    const merged: Record<string, unknown> = { ...listing, ...data };
+    if (merged.status === "available") {
+      const required = ["name", "price", "category", "condition"];
+      const missing = required.filter(
+        (field) => merged[field] === undefined || merged[field] === "",
+      );
+      if (missing.length > 0) {
+        return Response.json(
+          {
+            error: {
+              code: "INVALID_LISTING",
+              message: `An available listing needs: ${missing.join(", ")}`,
+            },
+          },
+          { status: 400 },
+        );
+      }
+    }
+
+    // save and return the updated listing
+    const updated = await listingService.updateListing(id, data);
+    return Response.json({ listing: updated });
+  } catch (err) {
+    console.error(err);
+    return Response.json(
+      { error: { code: "SERVER_ERROR", message: "Failed to update listing." } },
+      { status: 500 },
+    );
   }
 };
