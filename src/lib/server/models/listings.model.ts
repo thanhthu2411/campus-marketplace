@@ -108,7 +108,7 @@ async function updateListing(id: string, changes: object) {
 const deleteListing = async (id: string) => {
   const listingCollection = mongoDb.getDb().collection("listings")
   const deletedListing = await listingCollection.deleteOne({_id: new ObjectId(id)})
-  return (await deletedListing).deletedCount === 1
+  return deletedListing.deletedCount === 1
 }
 
 export default {
