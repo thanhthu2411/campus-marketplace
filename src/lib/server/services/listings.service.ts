@@ -52,9 +52,30 @@ const createListing = async (sellerId: string, data: Record<string, unknown>) =>
   };
 };
 
+const updateListing = async (id: string, data: Record<string, unknown>) => {
+  const now = new Date();
+
+  const updated = await listingModel.updateListing(id, {
+    ...data,
+    updatedAt: now,
+    modifiedAt: now,
+  });
+
+  if (!updated) {
+    return null;
+  }
+
+  const { _id, modifiedAt, ...listing } = updated;
+  return {
+    ...listing,
+    id: _id.toString(),
+  };
+};
+
 export default {
   getListings,
   getListingsBySellerId,
   getListingById,
-  createListing
+  createListing,
+  updateListing
 };

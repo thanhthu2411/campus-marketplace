@@ -92,9 +92,23 @@ async function createListing(listing: object) {
   return result.insertedId;
 }
 
+async function updateListing(id: string, changes: object) {
+  const listingCollection = mongoDb.getDb().collection<{
+    _id: string | ObjectId;
+    modifiedAt?: Date;
+  }>("listings");
+
+  return listingCollection.findOneAndUpdate(
+    { _id: { $in: [id, new ObjectId(id)] } },
+    { $set: changes },
+    { returnDocument: "after" },
+  );
+}
+
 export default {
   getAllListings,
   getListingById,
   getListingsBySellerId,
-  createListing
+  createListing,
+  updateListing
 };
