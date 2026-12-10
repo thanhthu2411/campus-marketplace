@@ -28,7 +28,7 @@
     condition?: Listing["condition"];
     images: File[];
   }) => {
-    const res = await fetch("/api/listings", {
+    const res = await fetch("api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
@@ -38,6 +38,7 @@
       return;
     }
 
+    await updateListings();
     isModalOpen = false;
     await refreshAll();
   };
@@ -55,7 +56,7 @@
   // Seller information will be connected later
   const seller = $derived({ name: user!.name });
 
-  async function init() {
+  async function updateListings() {
     const response = await fetch(`api/my-listings`);
     if (!response.ok) {
       console.error("Could not load listings: ", response.status);
@@ -65,7 +66,7 @@
   }
 
   onMount(async () => {
-    await init();
+    await updateListings();
   });
 </script>
 
