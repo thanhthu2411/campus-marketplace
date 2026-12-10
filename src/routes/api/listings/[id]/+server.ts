@@ -172,7 +172,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       )
     }
 
-    const isDeleted = await listingService.deleteListing(id)
+    const isDeleted = await listingService.deleteListing(id, user.id)
     if (!isDeleted) {
       return Response.json(
         { error: { code: "NOT_FOUND", message: "Listing not found." } },
@@ -180,7 +180,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       );
     }
 
-    return Response.json(null, {status: 204})
+    return new Response(null, { status: 204 });
 
   } catch (err) {
     console.error(err);

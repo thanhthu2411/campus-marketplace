@@ -72,8 +72,8 @@ const updateListing = async (id: string, data: Record<string, unknown>) => {
   };
 };
 
-const deleteListing = async (id: string) => {
-  return await listingModel.deleteListing(id)
+const deleteListing = async (id: string, sellerId: string) => {
+  return await listingModel.deleteListing(id, sellerId)
 }
 
 export default {
