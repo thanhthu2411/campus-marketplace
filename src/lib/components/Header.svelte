@@ -49,7 +49,7 @@
     <a href="/" class="header-logo" onclick={closeMenus}>
       <span class="logo-placeholder">CM</span>
       <span>
-        Campus<span class="logo-orange">Market</span>
+        Campus <span class="logo-orange">Marketplace</span>
       </span>
     </a>
 
