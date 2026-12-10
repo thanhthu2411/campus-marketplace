@@ -13,7 +13,7 @@
     <a href="/" class="footer-logo">
       <span class="footer-logo-placeholder">CM</span>
       <span>
-        Campus<span class="footer-logo-orange">Market</span>
+        Campus <span class="footer-logo-orange">Marketplace</span>
       </span>
     </a>
 
@@ -87,7 +87,7 @@
 
     <!-- Copyright -->
     <p class="footer-copyright">
-      © {currentYear} CampusMarket. All rights reserved.
+      © {currentYear} CampusMarketplace. All rights reserved.
     </p>
 
   </div>
