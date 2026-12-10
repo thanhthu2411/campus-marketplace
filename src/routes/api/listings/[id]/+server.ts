@@ -56,7 +56,9 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     data = await request.json();
   } catch {
     return Response.json(
-      { error: { code: "INVALID_JSON", message: "Request body must be JSON." } },
+      {
+        error: { code: "INVALID_JSON", message: "Request body must be JSON." },
+      },
       { status: 400 },
     );
   }
@@ -86,7 +88,12 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     // only the owner can update it
     if (String(listing.sellerId) !== user.id) {
       return Response.json(
-        { error: { code: "FORBIDDEN", message: "You can only edit your own listings." } },
+        {
+          error: {
+            code: "FORBIDDEN",
+            message: "You can only edit your own listings.",
+          },
+        },
         { status: 403 },
       );
     }
@@ -118,6 +125,69 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     console.error(err);
     return Response.json(
       { error: { code: "SERVER_ERROR", message: "Failed to update listing." } },
+      { status: 500 },
+    );
+  }
+};
+
+export const DELETE: RequestHandler = async ({ params, locals }) => {
+  const user = locals.authSession?.user;
+  if (!user) {
+    return Response.json(
+      {
+        error: { code: "UNAUTHORIZED", message: "Sign in required" },
+      },
+      {
+        status: 401,
+      },
+    );
+  }
+
+  const { id } = params;
+  if (!/^[0-9a-fA-F]{24}$/.test(id) || !ObjectId.isValid(id)) {
+    return Response.json(
+      { error: { code: "INVALID_ID", message: "Invalid listing ID." } },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const listing = await listingService.getListingById(id);
+    if (!listing) {
+      return Response.json(
+        { error: { code: "NOT_FOUND", message: "Listing not found." } },
+        { status: 404 },
+      );
+    }
+
+
+    //check seller
+    if(String(listing.sellerId) !== user.id) {
+      return Response.json(
+        {error: {
+            code: "FORBIDDEN",
+            message: "You can only delete your own listings.",
+          }},
+        {status: 403}
+      )
+    }
+
+    const isDeleted = await listingService.deleteListing(id)
+    if (!isDeleted) {
+      return Response.json(
+        { error: { code: "NOT_FOUND", message: "Listing not found." } },
+        { status: 404 },
+      );
+    }
+
+    return Response.json(null, {status: 204})
+
+  } catch (err) {
+    console.error(err);
+    return Response.json(
+      {
+        error: { code: "SERVER_ERROR", message: "Failed to delete listing" },
+      },
       { status: 500 },
     );
   }
