@@ -105,10 +105,17 @@ async function updateListing(id: string, changes: object) {
   );
 }
 
+const deleteListing = async (id: string, sellerId: string) => {
+  const listingCollection = mongoDb.getDb().collection("listings")
+  const deletedListing = await listingCollection.deleteOne({_id: new ObjectId(id), sellerId})
+  return deletedListing.deletedCount === 1
+}
+
 export default {
   getAllListings,
   getListingById,
   getListingsBySellerId,
   createListing,
-  updateListing
+  updateListing,
+  deleteListing
 };
