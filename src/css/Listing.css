@@ -131,34 +131,6 @@
   gap: 24px;
 }
 
-/* Listing card */
-.my-listing-item {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--color-base-300);
-  border-radius: 14px;
-  background-color: var(--color-base-100);
-}
-
-/* Available or sold */
-.my-listing-status {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 1;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: #e2f3d8;
-  color: #2f6b25;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.my-listing-status.sold {
-  background-color: #ffe3d2;
-  color: #a65320;
-}
-
 /* View details */
 .my-listing-details {
   display: block;

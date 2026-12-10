@@ -1,21 +1,25 @@
 <script lang="ts">
-    import { UserRound } from '@lucide/svelte';
-  let {listing, seller} = $props()
-  
+  import { UserRound } from "@lucide/svelte";
+  let { listing, seller, myListing = false } = $props();
 </script>
 
 <a href={`/listings/${listing._id}`} class="card">
+  {#if myListing}
+    <span class="listing-status" class:sold={listing.status === "sold"}>
+      {listing.status === "sold" ? "Sold" : "Available"}
+    </span>
+  {/if}
   {#if listing?.images?.primaryMedium}
-    <img src={listing.images?.primaryMedium} alt={listing.name}/>
+    <img src={listing.images?.primaryMedium} alt={listing.name} />
   {:else}
-    <div class="listing-alt-img">{listing.name.slice(0,1)}</div>
+    <div class="listing-alt-img">{listing.name.slice(0, 1)}</div>
   {/if}
   <div class="listing-card-info">
     <h3>{listing.name}</h3>
-    <p>{listing.price != null ? `$${listing.price}` : '$0'}</p>
+    <p>{listing.price != null ? `$${listing.price}` : "$0"}</p>
     <div class="card-seller">
-        <UserRound size={18} aria-hidden="true" />
-        <span>{seller.name}</span>
+      <UserRound size={18} aria-hidden="true" />
+      <span>{seller.name}</span>
     </div>
     <span class="card-date">{listing.createdAt.slice(0, 10)}</span>
   </div>
@@ -23,12 +27,31 @@
 
 <style>
   .card {
+    position: relative;
     width: 100%;
     max-width: 220px;
     min-width: 0;
     overflow: hidden;
     background-color: var(--color-base-100);
     border-radius: var(--radius-box);
+  }
+
+  .listing-status {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: #e2f3d8;
+    color: #2f6b25;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .listing-status.sold {
+    background-color: #ffe3d2;
+    color: #a65320;
   }
 
   .card > img,
@@ -82,7 +105,7 @@
     color: var(--color-neutral);
     font-size: 0.875rem;
   }
-  
+
   .card-date {
     font-size: 0.875rem;
   }
