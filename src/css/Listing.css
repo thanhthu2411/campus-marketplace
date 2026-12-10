@@ -1,14 +1,13 @@
-
 /* Listings page */
 .my-listings-page {
   background-color: var(--color-base-200);
   color: var(--color-base-content);
-  padding: 48px 40px 64px;
+  padding: 40px 40px 56px;
   min-height: 65vh;
 }
 
 .my-listings-container {
-  max-width: 1280px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
@@ -46,6 +45,7 @@
   border-radius: 999px;
   font-size: 16px;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .create-listing-button span {
@@ -54,7 +54,6 @@
   line-height: 1;
 }
 
-/* Disabled button */
 .create-listing-button:disabled {
   cursor: not-allowed;
   opacity: 0.8;
@@ -127,24 +126,71 @@
 /* Listing grid */
 .my-listings-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 320px));
+  gap: 20px;
+  align-items: start;
 }
 
 /* Listing card */
 .my-listing-item {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-base-300);
   border-radius: 14px;
-  background-color: var(--color-base-100);
+  background-color: var(--color-base-200);
 }
 
-/* Available or sold */
+.my-listing-item > :not(.my-listing-status):not(.my-listing-details) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.my-listing-item .card {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+  text-decoration: none;
+}
+
+.my-listing-item .listing-card-info {
+  background-color: transparent;
+  box-shadow: none;
+  padding: 12px 14px;
+  gap: 5px;
+}
+
+.my-listing-item .card > img,
+.my-listing-item .listing-alt-img {
+  width: 100%;
+  height: 170px;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+.my-listing-item .listing-alt-img {
+  display: grid;
+  place-items: center;
+}
+
+.my-listing-item .listing-card-info h3 {
+  font-size: 16px;
+}
+
+/* Listing status */
 .my-listing-status {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   z-index: 1;
   padding: 6px 14px;
   border-radius: 999px;
@@ -162,10 +208,11 @@
 /* View details */
 .my-listing-details {
   display: block;
-  margin: 0 16px 16px;
-  padding: 10px 16px;
+  margin: auto 14px 14px;
+  padding: 10px 14px;
   border: 1px solid var(--color-primary);
   border-radius: 999px;
+  background-color: transparent;
   color: var(--color-base-content);
   text-align: center;
   text-decoration: none;
@@ -190,7 +237,7 @@
   }
 
   .my-listings-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 320px));
   }
 }
 

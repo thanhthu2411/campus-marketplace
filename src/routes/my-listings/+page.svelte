@@ -4,10 +4,27 @@ import ListingCard from '../../lib/components/ListingCard.svelte';
 import ListingModal from '../../lib/components/ListingModal.svelte';
 import type { Listing } from '../../lib/types/types.mts';
 import { invalidateAll } from '$app/navigation';
+import { onMount } from 'svelte';
 import '../../css/Listing.css';
+import { page } from '$app/state';
 
   // User listings will be connected later
   let listings: Listing[] = $state([]);
+
+  onMount(async () => {
+    try {
+      const response = await fetch('/api/my-listings');
+
+      if (!response.ok) {
+        console.error('Failed to load your listings');
+        return;
+      }
+
+      listings = await response.json();
+    } catch (error) {
+      console.error('Error loading your listings:', error);
+    }
+  });
 
   let isModalOpen = $state(false);
 
@@ -48,8 +65,9 @@ import '../../css/Listing.css';
       : listings.filter((listing) => listing.status === selectedStatus)
   );
 
-  // Seller information will be connected later
-  const seller = { name: 'CampusMarket Student' };
+  const seller = $derived({
+    name: page.data.user?.name ?? 'CampusMarket Student'
+  });
 </script>
 
 <svelte:head>
@@ -111,7 +129,7 @@ import '../../css/Listing.css';
 
       <!-- Display the user's listing cards -->
       <div class="my-listings-grid">
-        {#each filteredListings as listing (listing.id)}
+        {#each filteredListings as listing (listing._id)}
           <div class="my-listing-item">
 
             <!-- Show available or sold -->
@@ -124,12 +142,14 @@ import '../../css/Listing.css';
 
             <ListingCard {listing} {seller} />
 
+
             <a
               class="my-listing-details"
-              href={`/listings/${listing.id}`}
+              href={`/listings/${listing._id}`}
             >
               View Details
             </a>
+
 
           </div>
         {/each}
