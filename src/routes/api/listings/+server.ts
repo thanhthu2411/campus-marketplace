@@ -5,15 +5,44 @@ import type { RequestHandler } from "./$types";
 import { error } from "@sveltejs/kit";
 
 export const GET: RequestHandler = async ({ url }) => {
+  const q = url.searchParams.get("q")?.trim() || undefined;
+  const category = url.searchParams.get("category") || undefined;
+  const condition = url.searchParams.get("condition") || undefined;
+  const minPriceParam = url.searchParams.get("minPrice");
+  const maxPriceParam = url.searchParams.get("maxPrice");
   const limitParam = url.searchParams.get("limit");
+
+  const minPrice = minPriceParam === null ? undefined : Number(minPriceParam);
+  const maxPrice = maxPriceParam === null ? undefined : Number(maxPriceParam);
   const limit = limitParam === null ? undefined : Number(limitParam);
+
+  // validate price params
+  if (
+    (minPrice !== undefined && (!Number.isFinite(minPrice) || minPrice < 0)) ||
+    (maxPrice !== undefined && (!Number.isFinite(maxPrice) || maxPrice < 0))
+  ) {
+    throw error(400, "minPrice and maxPrice must be non-negative numbers");
+  }
+
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    throw error(400, "minPrice cannot be greater than maxPrice");
+  }
 
   if (limit !== undefined && (!Number.isInteger(limit) || limit <= 0)) {
     throw error(400, "limit must be a positive integer");
   }
 
+  const filters = {
+    q,
+    category,
+    condition,
+    minPrice,
+    maxPrice,
+    limit
+  }
+
   try {
-    const listings = await listingService.getListings({ limit });
+    const listings = await listingService.getListings(filters);
     return Response.json(listings);
   } catch (err) {
     console.error(err);
@@ -33,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     );
   }
   const sellerId = user.id;
-  console.log(user)
+  console.log(user);
   let data;
   try {
     data = await request.json();
@@ -89,4 +118,3 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     );
   }
 };
-
