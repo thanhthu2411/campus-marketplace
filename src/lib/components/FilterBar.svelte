@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Search } from "@lucide/svelte";
-  import Button from "./Button.svelte";
   import type { ListingCategory, ListingCondition } from "../types/types.mts";
-
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   let { filters } = $props();
 
   const categories: { value: ListingCategory; label: string }[] = [
@@ -48,6 +48,13 @@
       label: "$100+",
     },
   ];
+
+  const clearFilters = async () => {
+    await goto(page.url.pathname, {
+      replaceState: true,
+      invalidateAll: true,
+    });
+  };
 </script>
 
 <form class="flex flex-col gap-3" novalidate method="GET">
@@ -62,6 +69,9 @@
       />
     </label>
     <button class="btn btn-primary h-12 w-full sm:w-auto">Search</button>
+    <button type="button" class="btn btn-outline" onclick={clearFilters}>
+      Clear filters
+    </button>
   </div>
 
   <div class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
@@ -95,10 +105,7 @@
 
     <select name="priceRange" class="select min-w-40 flex-1">
       {#each priceRanges as r}
-        <option
-          value={r.value}
-          selected={filters.priceRange===r.value}
-        >
+        <option value={r.value} selected={filters.priceRange === r.value}>
           {r.label}
         </option>
       {/each}
