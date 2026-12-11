@@ -49,6 +49,19 @@
     },
   ];
 
+  const updateFilters = async (name: string, val: string) => {
+    const params = new URLSearchParams(page.url.searchParams);
+    if (val) {
+      params.set(name, val);
+    } else {
+      params.delete(name);
+    }
+
+    await goto(`${page.url.pathname}?${params.toString()}`, {
+      replaceState: true,
+    });
+  };
+
   const clearFilters = async () => {
     await goto(page.url.pathname, {
       replaceState: true,
@@ -82,6 +95,8 @@
       value=""
       aria-label="All"
       checked={!filters.category}
+      onchange={(event) =>
+          updateFilters("category", event.currentTarget.value)}
     />
     {#each categories as category}
       <input
@@ -91,19 +106,29 @@
         value={category.value}
         aria-label={category.label}
         checked={filters.category === category.value}
+        onchange={(event) =>
+          updateFilters("category", event.currentTarget.value)}
       />
     {/each}
   </div>
 
   <div class="flex flex-wrap gap-3">
-    <select name="condition" class="select min-w-40 flex-1">
+    <select
+      name="condition"
+      class="select min-w-40 flex-1"
+      onchange={(e) => updateFilters("condition", e.currentTarget.value)}
+    >
       <option value="">Any condition</option>
       {#each conditions as c}
         <option value={c} selected={filters.condition === c}>{c}</option>
       {/each}
     </select>
 
-    <select name="priceRange" class="select min-w-40 flex-1">
+    <select
+      name="priceRange"
+      class="select min-w-40 flex-1"
+      onchange={(e) => updateFilters("priceRange", e.currentTarget.value)}
+    >
       {#each priceRanges as r}
         <option value={r.value} selected={filters.priceRange === r.value}>
           {r.label}
