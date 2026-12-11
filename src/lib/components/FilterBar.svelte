@@ -63,6 +63,7 @@
   };
 
   const clearFilters = async () => {
+
     await goto(page.url.pathname, {
       replaceState: true,
       invalidateAll: true,
@@ -116,21 +117,23 @@
     <select
       name="condition"
       class="select min-w-40 flex-1"
+      value={filters.condition ?? ""}
       onchange={(e) => updateFilters("condition", e.currentTarget.value)}
     >
       <option value="">Any condition</option>
       {#each conditions as c}
-        <option value={c} selected={filters.condition === c}>{c}</option>
+        <option value={c}>{c}</option>
       {/each}
     </select>
 
     <select
       name="priceRange"
       class="select min-w-40 flex-1"
+      value={filters.priceRange ?? ""}
       onchange={(e) => updateFilters("priceRange", e.currentTarget.value)}
     >
       {#each priceRanges as r}
-        <option value={r.value} selected={filters.priceRange === r.value}>
+        <option value={r.value}>
           {r.label}
         </option>
       {/each}
