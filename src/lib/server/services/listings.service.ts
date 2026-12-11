@@ -3,8 +3,15 @@
 import listingModel from "#lib/server/models/listings.model.ts";
 import sellerModel from "#lib/server/models/sellers.model.ts";
 
-const getListings = async ({ limit }: { limit?: number } = {}) => {
-  const allListings = await listingModel.getAllListings({ limit });
+const getListings = async (filters: {
+  q?: string;
+  category?: string;
+  condition?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  limit?: number;
+}) => {
+  const allListings = await listingModel.getAllListings(filters);
   return allListings;
 };
 
@@ -12,7 +19,6 @@ const getListings = async ({ limit }: { limit?: number } = {}) => {
 const getListingsBySellerId = async (sellerId: string) => {
   return await listingModel.getListingsBySellerId(sellerId);
 };
-
 
 // Get a single listing by its ID
 const getListingById = async (id: string) => {
@@ -26,11 +32,14 @@ const getListingById = async (id: string) => {
 
   return {
     ...listing,
-    seller
+    seller,
   };
 };
 
-const createListing = async (sellerId: string, data: Record<string, unknown>) => {
+const createListing = async (
+  sellerId: string,
+  data: Record<string, unknown>,
+) => {
   const now = new Date();
 
   const newListing = {
@@ -73,8 +82,8 @@ const updateListing = async (id: string, data: Record<string, unknown>) => {
 };
 
 const deleteListing = async (id: string, sellerId: string) => {
-  return await listingModel.deleteListing(id, sellerId)
-}
+  return await listingModel.deleteListing(id, sellerId);
+};
 
 export default {
   getListings,
@@ -82,5 +91,5 @@ export default {
   getListingById,
   createListing,
   updateListing,
-  deleteListing
+  deleteListing,
 };

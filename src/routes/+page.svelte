@@ -6,7 +6,7 @@
   import ListingModal from "#lib/components/ListingModal.svelte";
   import type { PageProps } from "./$types";
   import { goto } from "$app/navigation";
-
+  import FilterBar from "#lib/components/FilterBar.svelte";
   let { data }: PageProps = $props();
   let isModalOpen = $state(false);
 
@@ -32,66 +32,65 @@
     });
   };
 
-
   const handleOpenModal = () => {
     if (!data.user) {
-        goto("/login")
-        return
+      goto("/login");
+      return;
     }
 
     isModalOpen = true;
-  }
+  };
 </script>
 
-<section class="home-page">
-  <div class="listings-container">
-    <div class="homepage-heading">
-      <h1>Recent Listings</h1>
-      <div class="action-container">
-        <Button
-          class="create-btn"
-          text="+ Create"
-          onclick={handleOpenModal}
-        ></Button>
-        <a href="/listings" class="view-all-link">View all →</a>
+<div class="page-container">
+  <FilterBar filters={data.filters} />
+  <section class="home-page">
+    <div class="listings-container">
+      <div class="homepage-heading">
+        <h1>Recent Listings</h1>
+        <div class="action-container">
+          <Button class="create-btn" text="+ Create" onclick={handleOpenModal}
+          ></Button>
+          <a href="/listings" class="view-all-link">View all →</a>
+        </div>
+      </div>
+      <div class="listings-grid">
+        {#if data.listings.length === 0}
+          <p>No listings</p>
+        {:else}
+          {#each data.listings as listing (listing._id)}
+            <ListingCard {listing} seller={listing.seller} />
+          {/each}
+        {/if}
       </div>
     </div>
-    <div class="listings-grid">
-      {#if data.listings.length === 0}
-        <p>No listings</p>
-      {:else}
-        {#each data.listings as listing (listing._id)}
-          <ListingCard {listing} seller={listing.seller} />
-        {/each}
-      {/if}
-    </div>
-  </div>
-  <aside class="create-listing-container bg-[#ffe3d2]">
-    <div class="top">
-      <h2>Create a New Listing</h2>
-      <p>Sell your items or services to fellow students on campus!</p>
-      <Button text="+ Create Listing" onclick={handleOpenModal}
-      ></Button>
-    </div>
-    <div class="bottom">
-      <h3>Current Tips</h3>
-      <ul>
-        <li>
-          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
-          Set a fair price
-        </li>
-        <li>
-          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
-          Choose the right category
-        </li>
-        <li>
-          <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
-          Add clear photos
-        </li>
-      </ul>
-    </div>
-  </aside>
-</section>
+    <aside class="create-listing-container bg-[#ffe3d2]">
+      <div class="top">
+        <h2>Create a New Listing</h2>
+        <p>Sell your items or services to fellow students on campus!</p>
+        <Button text="+ Create Listing" onclick={handleOpenModal}></Button>
+      </div>
+      <div class="bottom">
+        <h3>Current Tips</h3>
+        <ul>
+          <li>
+            <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+            Set a fair price
+          </li>
+          <li>
+            <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+            Choose the right category
+          </li>
+          <li>
+            <Check class="bg-[#d9480f] text-white rounded-full p-1" size={14} />
+            Add clear photos
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</div>
+
 <ListingModal
   open={isModalOpen}
   onCancel={handleCancel}
@@ -99,6 +98,12 @@
 />
 
 <style>
+
+  .page-container {
+    margin: 0 auto;
+    max-width: 1200px;
+    padding: 1.5rem 1rem;
+  }
   .home-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 280px;
@@ -106,9 +111,7 @@
     grid-template-rows: minmax(0, 1fr);
     height: calc(100dvh - 76px);
     overflow: hidden;
-    margin: 0 auto;
-    max-width: 1200px;
-    padding: 1.5rem 1rem;
+    margin-top: 2rem;
   }
 
   .listings-container {
