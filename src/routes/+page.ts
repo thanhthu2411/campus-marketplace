@@ -1,21 +1,38 @@
 import type { PageLoad } from "./$types";
 import { error } from "@sveltejs/kit";
 
+const priceRanges = {
+  "": { minPrice: "", maxPrice: "" },
+  "0-25": { minPrice: "0", maxPrice: "25" },
+  "25-50": { minPrice: "25", maxPrice: "50" },
+  "50-100": { minPrice: "50", maxPrice: "100" },
+  "100-plus": { minPrice: "100", maxPrice: "" },
+};
+
 export const load: PageLoad = async ({ fetch, url }) => {
   const filters = new URLSearchParams();
 
   const q = url.searchParams.get("q");
   const category = url.searchParams.get("category");
   const condition = url.searchParams.get("condition");
-  const minPrice = url.searchParams.get("minPrice");
-  const maxPrice = url.searchParams.get("maxPrice");
+  const priceRangeParam = url.searchParams.get("priceRange");
+  const selectedRange = priceRanges[priceRangeParam ?? ""] ?? {
+    minPrice: "",
+    maxPrice: "",
+  };
 
   if (q) filters.set("q", q);
   if (category) filters.set("category", category);
   if (condition) filters.set("condition", condition);
-  if (minPrice) filters.set("minPrice", minPrice);
-  if (maxPrice) filters.set("maxPrice", maxPrice);
   filters.set("limit", "40");
+
+  if (selectedRange.minPrice) {
+    filters.set("minPrice", selectedRange.minPrice);
+  }
+
+  if (selectedRange.maxPrice) {
+    filters.set("maxPrice", selectedRange.maxPrice);
+  }
 
   const response = await fetch(`/api/listings?${filters.toString()}`);
   if (!response.ok) {
@@ -23,5 +40,13 @@ export const load: PageLoad = async ({ fetch, url }) => {
   }
 
   const listings = await response.json();
-  return { listings };
+  return {
+    listings,
+    filters: {
+      q: q ?? "",
+      category: category ?? "",
+      condition: condition ?? "",
+      priceRange: priceRangeParam ?? "",
+    },
+  };
 };

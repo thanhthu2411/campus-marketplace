@@ -30,37 +30,27 @@
     {
       value: "",
       label: "Any price",
-      minPrice: "",
-      maxPrice: "",
     },
     {
       value: "0-25",
       label: "Under $25",
-      minPrice: "0",
-      maxPrice: "25",
     },
     {
       value: "25-50",
       label: "$25–$50",
-      minPrice: "25",
-      maxPrice: "50",
     },
     {
       value: "50-100",
       label: "$50–$100",
-      minPrice: "50",
-      maxPrice: "100",
     },
     {
       value: "100-plus",
       label: "$100+",
-      minPrice: "100",
-      maxPrice: "",
     },
   ];
 </script>
 
-<form class="flex flex-col gap-3" novalidate>
+<form class="flex flex-col gap-3" novalidate method="GET">
   <div class="flex flex-wrap gap-3">
     <label class="input h-12 min-w-64 flex-1 shadow-card">
       <Search size={18} class="text-neutral" />
@@ -104,10 +94,11 @@
     </select>
 
     <select name="priceRange" class="select min-w-40 flex-1">
-      <option value="">Any price</option>
       {#each priceRanges as r}
-        <option value={r.value} selected={filters.minPrice === r.minPrice &&
-        filters.maxPrice === r.maxPrice}>
+        <option
+          value={r.value}
+          selected={filters.priceRange===r.value}
+        >
           {r.label}
         </option>
       {/each}
