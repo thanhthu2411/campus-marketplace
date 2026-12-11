@@ -9,11 +9,52 @@ import type {
   ListingStatus,
 } from "#lib/types/types.mts";
 
-async function getAllListings({ limit }: { limit?: number }) {
+// get available listings
+async function getAllListings({
+  q,
+  category,
+  condition,
+  minPrice,
+  maxPrice,
+  limit,
+}: {
+  q?: string;
+  category?: string;
+  condition?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  limit?: number;
+}) {
   const listingCollection = mongoDb.getDb().collection("listings");
+  const match: Record<string, unknown> = {
+    status: "available",
+  };
+
+  if (category) {
+    match.category = category;
+  }
+
+  if (condition) {
+    match.condition = condition;
+  }
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    match.price = {
+      ...(minPrice !== undefined && { $gte: minPrice }),
+      ...(maxPrice !== undefined && { $lte: maxPrice }),
+    };
+  }
+
+  if (q) {
+    match.$or = [
+      { name: { $regex: q, $options: "i" } },
+      { description: { $regex: q, $options: "i" } },
+    ];
+  }
+
   const pipeline: any[] = [
     {
-      $match: { status: "available" },
+      $match: match
     },
     {
       $sort: { createdAt: -1 },
@@ -79,12 +120,8 @@ async function getListingById(id: string) {
 async function getListingsBySellerId(sellerId: string) {
   const listingCollection = mongoDb.getDb().collection("listings");
 
-  return listingCollection
-    .find({ sellerId })
-    .sort({ createdAt: -1 })
-    .toArray();
+  return listingCollection.find({ sellerId }).sort({ createdAt: -1 }).toArray();
 }
-
 
 async function createListing(listing: object) {
   const listingCollection = mongoDb.getDb().collection("listings");
@@ -106,10 +143,13 @@ async function updateListing(id: string, changes: object) {
 }
 
 const deleteListing = async (id: string, sellerId: string) => {
-  const listingCollection = mongoDb.getDb().collection("listings")
-  const deletedListing = await listingCollection.deleteOne({_id: new ObjectId(id), sellerId})
-  return deletedListing.deletedCount === 1
-}
+  const listingCollection = mongoDb.getDb().collection("listings");
+  const deletedListing = await listingCollection.deleteOne({
+    _id: new ObjectId(id),
+    sellerId,
+  });
+  return deletedListing.deletedCount === 1;
+};
 
 export default {
   getAllListings,
@@ -117,5 +157,5 @@ export default {
   getListingsBySellerId,
   createListing,
   updateListing,
-  deleteListing
+  deleteListing,
 };
