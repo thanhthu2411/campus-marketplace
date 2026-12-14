@@ -109,7 +109,7 @@ Example create request:
   "description": "Lightly used textbook.",
   "price": 45,
   "category": "books",
-  "condition": "Used: Good",
+  "condition": "Used: good",
   "status": "Available"
 }
 ```
