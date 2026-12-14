@@ -1,7 +1,7 @@
-
 <script lang="ts">
-  import { page } from '$app/state';
-  import '../../css/Header.css';
+  import { page } from "$app/state";
+  import { UserRound, ChevronDown, ChevronUp } from "@lucide/svelte";
+  import "../../css/Header.css";
 
   // User info
   type User = {
@@ -10,7 +10,7 @@
 
   let {
     user = null,
-    onLogout
+    onLogout,
   }: {
     user?: User | null;
     onLogout?: () => void | Promise<void>;
@@ -22,17 +22,19 @@
 
   // Header links
   let navLinks = $derived([
-    { label: 'Home', href: '/' },
-    { label: 'Browse', href: '/listings' },
-    { label: 'My Listings', href: user ?  '/my-listings' : '/login' },
+    { label: "Home", href: "/" },
+    { label: "Browse", href: "/listings" },
+    { label: "My Listings", href: user ? "/my-listings" : "/login" },
     // { label: 'Messages', href: '/messages' },
     // { label: 'Favorites', href: '/favorites' }
   ]);
 
   // Check active page
   function isActive(href: string) {
-    return page.url.pathname === href ||
-      (href !== '/' && page.url.pathname.startsWith(href + '/'));
+    return (
+      page.url.pathname === href ||
+      (href !== "/" && page.url.pathname.startsWith(href + "/"))
+    );
   }
 
   // Close menus
@@ -44,7 +46,6 @@
 
 <header class="campus-header">
   <div class="header-container">
-
     <!-- Temporary logo -->
     <a href="/" class="header-logo" onclick={closeMenus}>
       <span class="logo-placeholder">CM</span>
@@ -59,7 +60,7 @@
         <a
           href={link.href}
           class:active={isActive(link.href)}
-          aria-current={isActive(link.href) ? 'page' : undefined}
+          aria-current={isActive(link.href) ? "page" : undefined}
         >
           {link.label}
         </a>
@@ -69,7 +70,6 @@
     <!-- User options -->
     <div class="header-actions">
       {#if user}
-
         <!-- Notifications -->
         <button
           type="button"
@@ -94,13 +94,21 @@
         <div class="profile-wrapper">
           <button
             type="button"
-            class="profile-button"
+            class="btn btn-lg btn-outline"
             aria-label="Account menu"
             aria-expanded={profileOpen}
             onclick={() => (profileOpen = !profileOpen)}
           >
-            <span class="profile-avatar" aria-hidden="true">👤</span>
-            <span class="profile-arrow">⌄</span>
+            <span class="avatar" aria-hidden="true">
+              <UserRound />
+            </span>
+            <span class="profile-arrow">
+              {#if profileOpen}
+                <ChevronUp />
+              {:else}
+                <ChevronDown />
+              {/if}
+            </span>
           </button>
 
           {#if profileOpen}
@@ -119,15 +127,12 @@
             </div>
           {/if}
         </div>
-
       {:else}
-
         <!-- Login and signup -->
         <div class="auth-links">
           <a href="/login" class="login-link">Login</a>
           <a href="/signup" class="signup-link">Sign Up</a>
         </div>
-
       {/if}
     </div>
 
@@ -135,12 +140,12 @@
     <button
       type="button"
       class="mobile-toggle"
-      aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+      aria-label={menuOpen ? "Close menu" : "Open menu"}
       aria-expanded={menuOpen}
       aria-controls="campus-mobile-nav"
       onclick={() => (menuOpen = !menuOpen)}
     >
-      {menuOpen ? '✕' : '☰'}
+      {menuOpen ? "✕" : "☰"}
     </button>
   </div>
 
@@ -156,7 +161,7 @@
       <a
         href={link.href}
         class:active={isActive(link.href)}
-        aria-current={isActive(link.href) ? 'page' : undefined}
+        aria-current={isActive(link.href) ? "page" : undefined}
         onclick={closeMenus}
       >
         {link.label}
@@ -164,10 +169,9 @@
     {/each}
 
     {#if user}
-
       <!-- Mobile account -->
       <div class="mobile-account">
-        <span>👤 {user.name}</span>
+        <span><UserRound /> {user.name}</span>
         <button
           type="button"
           disabled={!onLogout}
@@ -179,15 +183,12 @@
           Logout
         </button>
       </div>
-
     {:else}
-
       <!-- Mobile login and signup -->
       <div class="mobile-account">
         <a href="/login" onclick={closeMenus}>Login</a>
         <a href="/signup" onclick={closeMenus}>Sign Up</a>
       </div>
-
     {/if}
   </nav>
 </header>
