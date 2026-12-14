@@ -1,14 +1,16 @@
-
 <script lang="ts">
-  import { untrack } from 'svelte';
-  import type {
-    Listing,
-    ListingCategory,
-    ListingCondition,
-    Address,
-    ListingFormData
-  } from '../types/types.mts';
-
+  import { untrack } from "svelte";
+  import {
+    CREATE_LISTING_STATUSES,
+    LISTING_CONDITIONS,
+    LISTING_STATUSES,
+    type Listing,
+    type ListingCategory,
+    type ListingCondition,
+    type Address,
+    type ListingFormData,
+    type ListingStatus,
+  } from "../types/types.mts";
 
   // Modal properties
   interface Props {
@@ -18,61 +20,95 @@
     onSubmit: (data: ListingFormData) => void;
   }
 
-  let {
-    open,
-    listing = null,
-    onCancel,
-    onSubmit
-  }: Props = $props();
+  let { open, listing = null, onCancel, onSubmit }: Props = $props();
 
   // Listing categories
   const categories: { value: ListingCategory; label: string }[] = [
-    { value: 'clothes', label: 'Clothes' },
-    { value: 'books', label: 'Books' },
-    { value: 'electronics', label: 'Electronics' },
-    { value: 'furniture', label: 'Furniture' },
-    { value: 'dorm-supplies', label: 'Dorm Supplies' },
-    { value: 'school-supplies', label: 'School Supplies' },
-    { value: 'transportation', label: 'Transportation' },
-    { value: 'other', label: 'Other' }
+    { value: "clothes", label: "Clothes" },
+    { value: "books", label: "Books" },
+    { value: "electronics", label: "Electronics" },
+    { value: "furniture", label: "Furniture" },
+    { value: "dorm-supplies", label: "Dorm Supplies" },
+    { value: "school-supplies", label: "School Supplies" },
+    { value: "transportation", label: "Transportation" },
+    { value: "other", label: "Other" },
   ];
 
-  // Listing conditions
-  const conditions: ListingCondition[] = [
-    'new',
-    'like-new',
-    'good',
-    'fair',
-    'poor',
-    'broken/for parts'
-  ];
+  let selectedStatus = $state<ListingStatus>("Available");
+  const statusOptions = $derived<readonly ListingStatus[]>(
+    listing ? LISTING_STATUSES : CREATE_LISTING_STATUSES,
+  );
 
   // State options
-  const states: Address['state'][] = [
-    'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE',
-    'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA',
-    'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN',
-    'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM',
-    'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI',
-    'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA',
-    'WV', 'WI', 'WY'
+  const states: Address["state"][] = [
+    "AL",
+    "AK",
+    "AZ",
+    "AR",
+    "CA",
+    "CO",
+    "CT",
+    "DE",
+    "DC",
+    "FL",
+    "GA",
+    "HI",
+    "ID",
+    "IL",
+    "IN",
+    "IA",
+    "KS",
+    "KY",
+    "LA",
+    "ME",
+    "MD",
+    "MA",
+    "MI",
+    "MN",
+    "MS",
+    "MO",
+    "MT",
+    "NE",
+    "NV",
+    "NH",
+    "NJ",
+    "NM",
+    "NY",
+    "NC",
+    "ND",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "RI",
+    "SC",
+    "SD",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "VT",
+    "WA",
+    "WV",
+    "WI",
+    "WY",
   ];
 
   // Form values
-  let name = $state('');
-  let description = $state('');
+  let name = $state("");
+  let description = $state("");
   let price = $state<number | null | undefined>();
-  let category = $state<ListingCategory | ''>('');
-  let condition = $state<ListingCondition | ''>('');
+  let category = $state<ListingCategory | "">("");
+  let condition = $state<ListingCondition | "">("");
 
-  let street = $state('');
-  let city = $state('');
-  let addressState = $state<Address['state'] | ''>('');
-  let zipCode = $state('');
-  let country = $state('USA');
+  let street = $state("");
+  let city = $state("");
+  let addressState = $state<Address["state"] | "">("");
+  let zipCode = $state("");
+  let country = $state("USA");
 
   let images = $state<File[]>([]);
-  let error = $state('');
+  let error = $state("");
 
   // Load the form when the modal opens
   $effect(() => {
@@ -81,20 +117,25 @@
     const currentListing = listing;
 
     untrack(() => {
-      name = currentListing?.name ?? '';
-      description = currentListing?.description ?? '';
+      name = currentListing?.name ?? "";
+      description = currentListing?.description ?? "";
       price = currentListing?.price;
-      category = currentListing?.category ?? '';
-      condition = currentListing?.condition ?? '';
+      category = currentListing?.category ?? "";
+      condition = currentListing?.condition ?? "";
+      selectedStatus =
+        statusOptions.find(
+          (status) =>
+            status.toLowerCase() === currentListing?.status.toLowerCase(),
+        ) ?? "Available";
 
-      street = currentListing?.address?.street ?? '';
-      city = currentListing?.address?.city ?? '';
-      addressState = currentListing?.address?.state ?? '';
-      zipCode = currentListing?.address?.zipCode ?? '';
-      country = currentListing?.address?.country ?? 'USA';
+      street = currentListing?.address?.street ?? "";
+      city = currentListing?.address?.city ?? "";
+      addressState = currentListing?.address?.state ?? "";
+      zipCode = currentListing?.address?.zipCode ?? "";
+      country = currentListing?.address?.country ?? "USA";
 
       images = [];
-      error = '';
+      error = "";
     });
   });
 
@@ -107,20 +148,20 @@
   // Check and submit the form
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    error = '';
+    error = "";
 
     if (!name.trim()) {
-      error = 'Listing name is required.';
+      error = "Listing name is required.";
       return;
     }
 
     if (!category) {
-      error = 'Please select a category.';
+      error = "Please select a category.";
       return;
     }
 
     if (!condition) {
-      error = 'Please select a condition.';
+      error = "Please select a condition.";
       return;
     }
 
@@ -133,13 +174,13 @@
       !Number.isFinite(numericPrice) ||
       numericPrice < 0
     ) {
-      error = 'Please enter a valid price of zero or greater.';
+      error = "Please enter a valid price of zero or greater.";
       return;
     }
 
     // Check address if entered
     const hasAddress = [street, city, addressState, zipCode].some(
-      (field) => field.trim() !== ''
+      (field) => field.trim() !== "",
     );
 
     if (
@@ -150,13 +191,13 @@
         !zipCode.trim() ||
         !country.trim())
     ) {
-      error = 'Please complete all address fields.';
+      error = "Please complete all address fields.";
       return;
     }
 
     // Check image files
-    if (images.some((file) => !file.type.startsWith('image/'))) {
-      error = 'Please select image files only.';
+    if (images.some((file) => !file.type.startsWith("image/"))) {
+      error = "Please select image files only.";
       return;
     }
 
@@ -164,9 +205,9 @@
       ? {
           street: street.trim(),
           city: city.trim(),
-          state: addressState as Address['state'],
+          state: addressState as Address["state"],
           zipCode: zipCode.trim(),
-          country: country.trim()
+          country: country.trim(),
         }
       : undefined;
 
@@ -178,7 +219,8 @@
       address,
       category,
       condition: condition as ListingCondition,
-      images
+      status: selectedStatus,
+      images,
     });
   }
 </script>
@@ -195,7 +237,7 @@
       <!-- Modal header -->
       <div class="listing-modal-header">
         <h2 id="listing-modal-title">
-          {listing ? 'Edit Listing' : 'Create New Listing'}
+          {listing ? "Edit Listing" : "Create New Listing"}
         </h2>
 
         <button
@@ -222,6 +264,32 @@
           />
         </div>
 
+        {#if listing}
+          <div
+            role="group"
+            aria-label="Listing status"
+            class="relative grid auto-cols-fr grid-flow-col rounded-full bg-base-200"
+          >
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-primary transition-transform duration-200 motion-reduce:transition-none"
+              style:width={`${100 / statusOptions.length}%`}
+              style:transform={`translateX(${statusOptions.indexOf(selectedStatus) * 100}%)`}
+            ></span>
+            {#each statusOptions as status}
+              <button
+                type="button"
+                aria-pressed={selectedStatus === status}
+                class="relative cursor-pointer rounded-full px-2 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                class:text-primary-content={selectedStatus === status}
+                onclick={() => (selectedStatus = status)}
+              >
+                {status}
+              </button>
+            {/each}
+          </div>
+        {/if}
+
         <!-- Description -->
         <div class="listing-field">
           <label for="listing-description">Description</label>
@@ -229,8 +297,7 @@
             id="listing-description"
             class="textarea textarea-bordered"
             rows="4"
-            bind:value={description}
-          ></textarea>
+            bind:value={description}></textarea>
         </div>
 
         <!-- Price -->
@@ -273,7 +340,7 @@
             required
           >
             <option value="">Select condition</option>
-            {#each conditions as item}
+            {#each LISTING_CONDITIONS as item}
               <option value={item}>{item}</option>
             {/each}
           </select>
@@ -370,16 +437,12 @@
 
         <!-- Form buttons -->
         <div class="listing-modal-actions">
-          <button
-            type="button"
-            class="btn btn-outline"
-            onclick={onCancel}
-          >
+          <button type="button" class="btn btn-outline" onclick={onCancel}>
             Cancel
           </button>
 
           <button type="submit" class="btn btn-primary">
-            {listing ? 'Save Changes' : 'Create Listing'}
+            {listing ? "Save Changes" : "Create Listing"}
           </button>
         </div>
       </form>
@@ -399,7 +462,6 @@
     padding: 16px;
     background: rgb(0 0 0 / 55%);
   }
-
   /* Modal box */
   .listing-modal {
     width: 100%;

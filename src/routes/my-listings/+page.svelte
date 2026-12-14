@@ -1,7 +1,7 @@
 <script lang="ts">
   import ListingCard from "../../lib/components/ListingCard.svelte";
   import ListingModal from "../../lib/components/ListingModal.svelte";
-  import type { Listing } from "../../lib/types/types.mts";
+  import type { Listing, ListingFormData } from "../../lib/types/types.mts";
   import { refreshAll } from "$app/navigation";
   import "../../css/Listing.css";
   import { onMount } from "svelte";
@@ -19,16 +19,8 @@
     isModalOpen = false;
   };
 
-  const handleSubmit = async (formData: {
-    name: string;
-    description: string;
-    price?: number;
-    address?: Listing["address"];
-    category: Listing["category"];
-    condition?: Listing["condition"];
-    images: File[];
-  }) => {
-    const res = await fetch("api/listings", {
+  const handleSubmit = async (formData: ListingFormData) => {
+    const res = await fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
@@ -104,8 +96,9 @@
         bind:value={selectedStatus}
       >
         <option value="all">All Statuses</option>
-        <option value="available">Available</option>
-        <option value="sold">Sold</option>
+        <option value="Available">Available</option>
+        <option value="Pending">Pending</option>
+        <option value="Sold">Sold</option>
       </select>
     </div>
 

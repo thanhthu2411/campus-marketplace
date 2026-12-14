@@ -90,16 +90,16 @@ All request bodies use JSON unless otherwise stated. Authentication is handled w
 
 ### Listings
 
-| Method and path | Access | Description | Success response |
-| --- | --- | --- | --- |
-| `GET /api/listings` | Public | Returns available listings. Supports `q`, `category`, `condition`, `minPrice`, `maxPrice`, and `limit` query parameters. | `200` with an array of listings |
-| `GET /api/listings/:id` | Public | Returns one listing by ID. | `200` with a listing object |
-| `POST /api/listings` | Signed in | Creates a listing. Accepted fields include `name`, `description`, `price`, `category`, `condition`, `imageUrls`, and `status`. | `201` with `{ "listing": {...} }` |
-| `PUT /api/listings/:id` | Listing owner | Updates one or more listing fields or changes the status. | `200` with `{ "listing": {...} }` |
-| `DELETE /api/listings/:id` | Listing owner | Deletes a listing. | `204` with no response body |
-| `GET /api/my-listings` | Signed in | Returns the current user's listings, including listings that are available or sold. | `200` with an array of listings |
+| Method and path            | Access        | Description                                                                                                                    | Success response                  |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| `GET /api/listings`        | Public        | Returns available listings. Supports `q`, `category`, `condition`, `minPrice`, `maxPrice`, and `limit` query parameters.       | `200` with an array of listings   |
+| `GET /api/listings/:id`    | Public        | Returns one listing by ID.                                                                                                     | `200` with a listing object       |
+| `POST /api/listings`       | Signed in     | Creates a listing. Accepted fields include `name`, `description`, `price`, `category`, `condition`, `imageUrls`, and `status`. | `201` with `{ "listing": {...} }` |
+| `PUT /api/listings/:id`    | Listing owner | Updates one or more listing fields or changes the status.                                                                      | `200` with `{ "listing": {...} }` |
+| `DELETE /api/listings/:id` | Listing owner | Deletes a listing.                                                                                                             | `204` with no response body       |
+| `GET /api/my-listings`     | Signed in     | Returns the current user's listings, including listings that are available or sold.                                            | `200` with an array of listings   |
 
-Available listing statuses are `draft`, `available`, and `sold`. An available listing requires a name, a nonnegative price, a category, and a condition. Draft listings may be incomplete.
+Listing statuses are `Available`, `Pending`, and `Sold`. New listings default to `Available` and can also be created as `Pending`. Only an existing listing can be marked `Sold`. An `Available` listing requires a name, a nonnegative price, a category, and a condition. `Pending` listings may be incomplete.
 
 Example create request:
 
@@ -108,9 +108,9 @@ Example create request:
   "name": "Calculus Textbook",
   "description": "Lightly used textbook.",
   "price": 45,
-  "category": "Books",
-  "condition": "good",
-  "status": "available"
+  "category": "books",
+  "condition": "Used: good",
+  "status": "Available"
 }
 ```
 
@@ -118,11 +118,11 @@ Example create request:
 
 Better Auth provides these routes:
 
-| Method and path | Description |
-| --- | --- |
+| Method and path                | Description                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------- |
 | `POST /api/auth/sign-up/email` | Creates an account using `name`, `firstName`, `lastName`, `email`, and `password`. |
-| `POST /api/auth/sign-in/email` | Signs in using `email` and `password`. |
-| `POST /api/auth/sign-out` | Ends the current session. |
+| `POST /api/auth/sign-in/email` | Signs in using `email` and `password`.                                             |
+| `POST /api/auth/sign-out`      | Ends the current session.                                                          |
 
 ### Error responses
 

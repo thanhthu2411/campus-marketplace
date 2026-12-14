@@ -7,6 +7,8 @@
   import type { PageProps } from "./$types";
   import { goto } from "$app/navigation";
   import FilterBar from "#lib/components/FilterBar.svelte";
+  import type { ListingFormData } from "#lib/types/types.mts";
+
   let { data }: PageProps = $props();
   let isModalOpen = $state(false);
 
@@ -14,7 +16,7 @@
     isModalOpen = false;
   };
 
-  const handleSubmit = async (formData) => {
+  const handleSubmit = async (formData: ListingFormData) => {
     const res = await fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -98,12 +100,12 @@
 />
 
 <style>
-
   .page-container {
     margin: 0 auto;
     max-width: 1200px;
     padding: 1.5rem 1rem;
   }
+
   .home-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 280px;

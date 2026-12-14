@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Search } from "@lucide/svelte";
-  import type { ListingCategory, ListingCondition } from "../types/types.mts";
+  import { LISTING_CONDITIONS, type ListingCategory } from "../types/types.mts";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   let { filters } = $props();
@@ -14,16 +14,6 @@
     { value: "school-supplies", label: "School Supplies" },
     { value: "transportation", label: "Transportation" },
     { value: "other", label: "Other" },
-  ];
-
-  // Listing conditions
-  const conditions: ListingCondition[] = [
-    "new",
-    "like-new",
-    "good",
-    "fair",
-    "poor",
-    "broken/for parts",
   ];
 
   const priceRanges = [
@@ -121,7 +111,7 @@
       onchange={(e) => updateFilters("condition", e.currentTarget.value)}
     >
       <option value="">Any condition</option>
-      {#each conditions as c}
+      {#each LISTING_CONDITIONS as c}
         <option value={c}>{c}</option>
       {/each}
     </select>

@@ -1,3 +1,9 @@
+import {
+  CREATE_LISTING_STATUSES,
+  LISTING_CATEGORIES,
+  LISTING_CONDITIONS,
+} from "#lib/types/types.mts";
+
 const createListingSchema = {
   type: "object",
   additionalProperties: false,
@@ -7,30 +13,24 @@ const createListingSchema = {
     price: { type: "number", minimum: 0 },
     category: {
       type: "string",
-      enum: [
-        "clothes",
-        "books",
-        "electronics",
-        "furniture",
-        "dorm-supplies",
-        "school-supplies",
-        "transportation",
-        "other",
-      ],
+      enum: LISTING_CATEGORIES,
     },
     condition: {
       type: "string",
-      enum: ["new", "like-new", "good", "fair", "poor", "broken/for parts"],
+      enum: LISTING_CONDITIONS,
     },
     imageUrls: {
       type: "array",
       items: { type: "string", pattern: "^https?://" },
     },
-    status: { type: "string", enum: ["draft", "available"] },
+    status: {
+      type: "string",
+      enum: CREATE_LISTING_STATUSES,
+    },
   },
-  // A draft can be incomplete, but a published listing needs these fields
+  // Pending listings can be incomplete; published listings need these fields.
   if: {
-    properties: { status: { const: "draft" } },
+    properties: { status: { const: "Pending" } },
     required: ["status"],
   },
   else: {

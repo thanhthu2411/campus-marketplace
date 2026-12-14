@@ -45,7 +45,7 @@ const createListing = async (
   const newListing = {
     ...data,
     sellerId,
-    status: data.status ?? "available",
+    status: data.status ?? "Available",
     createdAt: now,
     updatedAt: now,
     modifiedAt: now,

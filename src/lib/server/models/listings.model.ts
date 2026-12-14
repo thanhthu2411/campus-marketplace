@@ -3,11 +3,39 @@
 import mongoDb from "#lib/server/db.js";
 import { ObjectId } from "mongodb";
 import type {
-  Address,
-  Images,
   ListingCondition,
   ListingStatus,
 } from "#lib/types/types.mts";
+
+const legacyStatuses = new Map<string, ListingStatus>([
+  ["available", "Available"],
+  ["draft", "Pending"],
+  ["sold", "Sold"],
+]);
+
+const legacyConditions = new Map<string, ListingCondition>([
+  ["new", "New"],
+  ["like-new", "Used: Like-new"],
+  ["like new", "Used: Like-new"],
+  ["good", "Used: Good"],
+  ["fair", "Used: Fair"],
+  ["poor", "Used: Poor"],
+  ["broken/for parts", "Used: Broken/for parts"],
+]);
+
+// Return the current values even when a saved listing predates the new schemas.
+function normalizeListing<T extends Record<string, unknown>>(listing: T) {
+  const { status, condition } = listing;
+  return {
+    ...listing,
+    ...(typeof status === "string" && {
+      status: legacyStatuses.get(status) ?? status,
+    }),
+    ...(typeof condition === "string" && {
+      condition: legacyConditions.get(condition) ?? condition,
+    }),
+  };
+}
 
 // get available listings
 async function getAllListings({
@@ -27,7 +55,7 @@ async function getAllListings({
 }) {
   const listingCollection = mongoDb.getDb().collection("listings");
   const match: Record<string, unknown> = {
-    status: "available",
+    status: { $in: ["Available", "available"] },
   };
 
   if (category) {
@@ -35,7 +63,12 @@ async function getAllListings({
   }
 
   if (condition) {
-    match.condition = condition;
+    const currentCondition = legacyConditions.get(condition) ?? condition;
+    const matchingConditions = [currentCondition];
+    for (const [legacyCondition, value] of legacyConditions) {
+      if (value === currentCondition) matchingConditions.push(legacyCondition);
+    }
+    match.condition = { $in: matchingConditions };
   }
 
   if (minPrice !== undefined || maxPrice !== undefined) {
@@ -99,7 +132,8 @@ async function getAllListings({
   if (limit !== undefined) {
     pipeline.push({ $limit: limit });
   }
-  return listingCollection.aggregate(pipeline).toArray();
+  const listings = await listingCollection.aggregate(pipeline).toArray();
+  return listings.map(normalizeListing);
 }
 
 // Get one listing using its ID
@@ -113,14 +147,15 @@ async function getListingById(id: string) {
     _id: { $in: [id, new ObjectId(id)] },
   });
 
-  return listing;
+  return listing ? normalizeListing(listing) : null;
 }
 
 // Get all listings belonging to a seller, including available and sold
 async function getListingsBySellerId(sellerId: string) {
   const listingCollection = mongoDb.getDb().collection("listings");
 
-  return listingCollection.find({ sellerId }).sort({ createdAt: -1 }).toArray();
+  const listings = await listingCollection.find({ sellerId }).sort({ createdAt: -1 }).toArray();
+  return listings.map(normalizeListing);
 }
 
 async function createListing(listing: object) {
@@ -135,18 +170,25 @@ async function updateListing(id: string, changes: object) {
     modifiedAt?: Date;
   }>("listings");
 
-  return listingCollection.findOneAndUpdate(
+  const listing = await listingCollection.findOneAndUpdate(
     { _id: { $in: [id, new ObjectId(id)] } },
     { $set: changes },
     { returnDocument: "after" },
   );
+  return listing ? normalizeListing(listing) : null;
 }
 
 const deleteListing = async (id: string, sellerId: string) => {
-  const listingCollection = mongoDb.getDb().collection("listings");
+  const listingCollection = mongoDb.getDb().collection<{
+    _id: string | ObjectId;
+    sellerId: string | ObjectId;
+  }>("listings");
+  const sellerIds = ObjectId.isValid(sellerId)
+    ? [sellerId, new ObjectId(sellerId)]
+    : [sellerId];
   const deletedListing = await listingCollection.deleteOne({
-    _id: new ObjectId(id),
-    sellerId,
+    _id: { $in: [id, new ObjectId(id)] },
+    sellerId: { $in: sellerIds },
   });
   return deletedListing.deletedCount === 1;
 };
