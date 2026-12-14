@@ -1,5 +1,10 @@
 <!-- This file defines the frontend UI for one listing's detail page. -->
 <script lang="ts">
+  import Button from "#lib/components/Button.svelte";
+  import ListingModal from "#lib/components/ListingModal.svelte";
+  import type { ListingFormData } from "#lib/types/types.mts";
+  import { goto, invalidate } from "$app/navigation";
+  import { page } from "$app/state";
   import type { PageProps } from "./$types";
   import { Tag, MapPin, ShieldCheck, UserRound } from "@lucide/svelte";
 
@@ -7,12 +12,16 @@
 
   let listing = $derived(data.listing);
   let listingName = $derived(listing.name?.trim() || "Untitled listing");
+  const isSeller = $derived(data.user != null && data.user.id === listing.sellerId);
+  let isModalOpen = $state(false);
+  let isDeleting = $state(false);
+  let deleteError = $state("");
 
   let mainImage = $derived(
     listing.images?.primaryExtraLarge ??
-    listing.images?.primaryLarge ??
-    listing.images?.primaryMedium ??
-    listing.images?.primarySmall
+      listing.images?.primaryLarge ??
+      listing.images?.primaryMedium ??
+      listing.images?.primarySmall,
   );
 
   let extraImages = $derived(listing.images?.extraImages ?? []);
@@ -21,6 +30,74 @@
     value
       .replaceAll("-", " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  const handleCancel = () => {
+    isModalOpen = false;
+  };
+
+  const handleSubmit = async ({
+    name,
+    description,
+    price,
+    category,
+    condition,
+    status,
+  }: ListingFormData) => {
+    const endpoint = `/api/listings/${page.params.id}`;
+    const res = await fetch(endpoint, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        description,
+        price,
+        category,
+        condition,
+        status,
+      }),
+    });
+
+    if (!res.ok) {
+      return;
+    }
+
+    isModalOpen = false;
+    await invalidate(endpoint);
+  };
+
+  const handleOpenModal = () => {
+    if (!data.user) {
+      goto("/login");
+      return;
+    }
+
+    isModalOpen = true;
+  };
+
+  const handleDelete = async () => {
+    if (!isSeller || isDeleting) return;
+    if (!window.confirm(`Delete "${listingName}"? This cannot be undone.`)) return;
+
+    isDeleting = true;
+    deleteError = "";
+
+    try {
+      const response = await fetch(`/api/listings/${page.params.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        deleteError = "Could not delete the listing. Please try again.";
+        return;
+      }
+
+      await goto("/my-listings", { replaceState: true });
+    } catch {
+      deleteError = "Could not complete the request. Please try again.";
+    } finally {
+      isDeleting = false;
+    }
+  };
 </script>
 
 <svelte:head>
@@ -28,19 +105,22 @@
 </svelte:head>
 
 <section class="listing-details-page">
-  <a href="/listings" class="back-link">
-    ← Back to Listings
-  </a>
+  <section class="flex justify-between items-center">
+    <a href="/listings" class="back-link"> ← Back to Listings </a>
+    {#if isSeller}
+      <Button
+        class="create-btn"
+        text="Edit Listing"
+        onclick={handleOpenModal}
+      />
+    {/if}
+  </section>
 
   <div class="details-grid">
     <!-- Listing Images -->
     <div class="images-section">
       {#if mainImage}
-        <img
-          class="main-image"
-          src={mainImage}
-          alt={listingName}
-        />
+        <img class="main-image" src={mainImage} alt={listingName} />
       {:else}
         <div class="image-placeholder">
           {listingName.slice(0, 1)}
@@ -50,10 +130,7 @@
       {#if extraImages.length > 0}
         <div class="extra-images">
           {#each extraImages as image}
-            <img
-              src={image.src}
-              alt={image.title || listingName}
-            />
+            <img src={image.src} alt={image.title || listingName} />
           {/each}
         </div>
       {/if}
@@ -67,7 +144,7 @@
         <!-- Availability Status -->
         <span
           class="listing-status"
-          class:available={listing.status === "available"}
+          class:available={listing.status === "Available"}
         >
           {formatLabel(listing.status)}
         </span>
@@ -84,7 +161,11 @@
       <div class="details">
         <div class="detail-item">
           <Tag size={18} aria-hidden="true" />
-          <span>{listing.category?.trim() ? formatLabel(listing.category) : "Category not provided"}</span>
+          <span>
+            {listing.category?.trim()
+              ? formatLabel(listing.category)
+              : "Category not provided"}
+          </span>
         </div>
 
         <div class="detail-item">
@@ -100,7 +181,11 @@
 
         <div class="detail-item">
           <ShieldCheck size={18} aria-hidden="true" />
-          <span>{listing.condition?.trim() ? formatLabel(listing.condition) : "Condition not provided"}</span>
+          <span>
+            {listing.condition?.trim()
+              ? formatLabel(listing.condition)
+              : "Condition not provided"}
+          </span>
         </div>
       </div>
 
@@ -143,7 +228,28 @@
       </div>
     </div>
   </div>
+
+  {#if isSeller}
+    <div class="mt-6 flex flex-col items-end gap-2">
+      <Button
+        class="btn-error btn-outline"
+        text={isDeleting ? "Deleting…" : "Delete Listing"}
+        disabled={isDeleting}
+        onclick={handleDelete}
+      />
+      {#if deleteError}
+        <p class="text-error" role="alert">{deleteError}</p>
+      {/if}
+    </div>
+  {/if}
 </section>
+
+<ListingModal
+  open={isModalOpen}
+  {listing}
+  onCancel={handleCancel}
+  onSubmit={handleSubmit}
+/>
 
 <style>
   .listing-details-page {
@@ -154,8 +260,9 @@
   }
 
   .back-link {
-    display: inline-block;
+    display: inline;
     margin-bottom: 1.5rem;
+    margin-top: 1.5rem;
     color: var(--color-primary);
     font-weight: 600;
     text-decoration: none;

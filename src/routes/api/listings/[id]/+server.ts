@@ -100,7 +100,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 
     // available listing needs all the publish fields
     const merged: Record<string, unknown> = { ...listing, ...data };
-    if (merged.status === "available") {
+    if (merged.status === "Available") {
       const required = ["name", "price", "category", "condition"];
       const missing = required.filter(
         (field) => merged[field] === undefined || merged[field] === "",

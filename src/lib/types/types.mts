@@ -15,29 +15,33 @@ export interface Listing {
   modifiedAt: Date;
 }
 
-export type ListingCategory =
-  | "clothes"
-  | "books"
-  | "electronics"
-  | "furniture"
-  | "dorm-supplies"
-  | "school-supplies"
-  | "transportation"
-  | "other";
+export const LISTING_CATEGORIES = [
+  "clothes",
+  "books",
+  "electronics",
+  "furniture",
+  "dorm-supplies",
+  "school-supplies",
+  "transportation",
+  "other",
+] as const;
+export type ListingCategory = (typeof LISTING_CATEGORIES)[number];
 
-export type ListingCondition =
-  | "new"
-  | "like-new"
-  | "good"
-  | "fair"
-  | "poor"
-  | "broken/for parts";
+export const LISTING_CONDITIONS = [
+  "New",
+  "Used: Like-new",
+  "Used: Good",
+  "Used: Fair",
+  "Used: Poor",
+  "Used: Broken/for parts",
+] as const;
+export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
 
-export type ListingStatus =
-  | "draft"
-  | "available"
-  | "sold";
-  
+export const LISTING_STATUSES = ["Available", "Pending", "Sold"] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+export const CREATE_LISTING_STATUSES = LISTING_STATUSES.filter(
+  (status) => status !== "Sold",
+);
 
 export interface Images {
   primarySmall?: string;
@@ -132,15 +136,12 @@ export interface PhoneNumber {
 }
 
 export interface ListingFormData {
-    name: string;
-    description: string;
-    price: number;
-    address?: Address;
-    category: ListingCategory;
-    condition: ListingCondition;
-    images: File[];
-  }
-
-
-
-
+  name: string;
+  description: string;
+  price: number;
+  address?: Address;
+  category: ListingCategory;
+  condition: ListingCondition;
+  status: ListingStatus;
+  images: File[];
+}

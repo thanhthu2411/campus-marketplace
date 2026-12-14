@@ -47,12 +47,12 @@ With the app running, open `/api/docs` for interactive Swagger UI. The [OpenAPI 
 | --- | --- | --- |
 | `GET /api/listings` | Public. Returns only `available` listings. `search` matches part of the name, case-insensitively; `category` matches a category value. Both filters can be used together. | `200` with `{ "listings": [...] }`; no matches returns an empty array. |
 | `GET /api/listings/:id` | Public for available listings. Only the owner can view a draft or sold listing. | `200` with `{ "listing": {...} }`. |
-| `POST /api/listings` | Sign-in required. Send listing fields and optionally `status: "draft"`; otherwise the status defaults to `available`. | `201` with `{ "listing": {...} }` and a `Location` header with the new listing's URL. |
+| `POST /api/listings` | Sign-in required. Send listing fields and optionally `status: "Pending"`; otherwise the status defaults to `Available`. | `201` with `{ "listing": {...} }` and a `Location` header with the new listing's URL. |
 | `PUT /api/listings/:id` | Owner only. Send one or more editable fields, a `status`, or both. Omitted fields are unchanged. | `200` with `{ "listing": {...} }`. |
 | `DELETE /api/listings/:id` | Owner only. No request body. | `204` with no response body. |
 | `GET /api/my-listings` | Sign-in required. Returns only the current user's listings, including drafts and sold listings. | `200` with `{ "listings": [...] }`. |
 
-Editable listing fields are `name`, `description`, `price`, `category`, `condition`, and `imageUrls`. An available listing requires a nonblank `name`, a nonnegative numeric `price`, and a valid `category` and `condition`. A draft can be incomplete; validate the resulting listing before changing its status to `available`. Updates may set `status` to `draft`, `available`, or `sold`. The server sets `id`, `sellerId`, `createdAt`, and `updatedAt`; clients do not supply those fields.
+Editable listing fields are `name`, `description`, `price`, `category`, `condition`, and `imageUrls`. An available listing requires a nonblank `name`, a nonnegative numeric `price`, and a valid `category` and `condition`. A `Pending` listing can be incomplete; validate the resulting listing before changing its status to `Available`. Updates may set `status` to `Pending`, `Available`, or `Sold`. The server sets `id`, `sellerId`, `createdAt`, and `updatedAt`; clients do not supply those fields.
 
 Example listing response:
 
@@ -65,9 +65,9 @@ Example listing response:
     "description": "Lightly used calculus textbook.",
     "price": 45,
     "category": "books",
-    "condition": "good",
+    "condition": "Used: Good",
     "imageUrls": ["https://example.com/images/calculus-textbook.jpg"],
-    "status": "available",
+    "status": "Available",
     "createdAt": "2026-12-03T17:00:00Z",
     "updatedAt": "2026-12-03T17:00:00Z"
   }

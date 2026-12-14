@@ -5,8 +5,8 @@
 
 <a href={`/listings/${listing._id}`} class="card">
   {#if myListing}
-    <span class="listing-status" class:sold={listing.status === "sold"}>
-      {listing.status === "sold" ? "Sold" : "Available"}
+    <span class="listing-status" class:sold={listing.status === "Sold"}>
+      {listing.status}
     </span>
   {/if}
   {#if listing?.images?.primaryMedium}

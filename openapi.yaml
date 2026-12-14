@@ -97,7 +97,7 @@ paths:
                 - $ref: '#/components/schemas/ListingInput'
                 - type: object
                   minProperties: 1
-            example: { status: sold }
+            example: { status: Sold }
       responses:
         '200': { $ref: '#/components/responses/ListingDetail' }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -333,10 +333,10 @@ components:
       enum: [clothes, books, electronics, furniture, dorm-supplies, school-supplies, transportation, other]
     Condition:
       type: string
-      enum: [new, like-new, good, fair, poor, 'broken/for parts']
+      enum: [New, 'Used: Like-new', 'Used: Good', 'Used: Fair', 'Used: Poor', 'Used: Broken/for parts']
     Status:
       type: string
-      enum: [draft, available, sold]
+      enum: [Available, Pending, Sold]
     ListingFields:
       type: object
       properties:
@@ -368,12 +368,12 @@ components:
               type: object
               required: [status]
               properties:
-                status: { type: string, enum: [draft] }
+                status: { type: string, enum: [Pending] }
             - title: Publish listing
               type: object
               required: [name, price, category, condition]
               properties:
-                status: { type: string, enum: [available], default: available }
+                status: { type: string, enum: [Available], default: Available }
     Listing:
       description: An incomplete draft may omit listing fields. Private addresses are not returned.
       allOf:
