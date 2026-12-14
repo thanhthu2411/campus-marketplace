@@ -1,101 +1,132 @@
 # Campus Marketplace
 
-Campus Marketplace is a SvelteKit application using TypeScript and MongoDB.
+Campus Marketplace is a full-stack SvelteKit application for buying and selling items within a campus community. Users can browse available listings, filter by search term, category, condition, and price range, create listings, and manage their own listings. The application uses TypeScript, MongoDB, Better Auth, and a REST API implemented with SvelteKit server routes.
 
-SvelteKit provides both the frontend and backend:
+## Team members
 
-- Svelte components render the user interface.
-- SvelteKit server routes handle backend logic.
-- MongoDB stores application data.
-- TypeScript provides type safety.
+- Angelique Legaspi
+- Honami Gonda
+- Jonas Kennedy
+- Thu Dong
+
+## Technology stack
+
+- SvelteKit and Svelte 5
+- TypeScript
+- MongoDB
+- Better Auth with email/password authentication
+- Tailwind CSS and DaisyUI
+- Swagger UI and OpenAPI
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
-- MongoDB running locally or a MongoDB Atlas database
+- A MongoDB database, either local or MongoDB Atlas
 
-## Installation
+## Setup and installation
 
-Install dependencies:
+1. Clone the repository and move into the project directory.
 
-npm install
+2. Install dependencies:
 
-## Frontend and backend organization
+   ```bash
+   npm install
+   ```
 
-SvelteKit contains both frontend and backend code in one project, but the code is separated by file conventions.
+3. Create a `.env` file from `.env.example` and provide the database and authentication values:
 
-### Frontend pages
+   ```env
+   MONGO_URI=mongodb://127.0.0.1:27017
+   MONGO_DATABASE=campus-marketplace
+   BETTER_AUTH_URL=http://localhost:5173
+   BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+   ```
 
-Frontend pages use `+page.svelte`.
+   `BETTER_AUTH_URL` should match the application URL used in development or deployment. `BETTER_AUTH_SECRET` should be kept private.
 
-Example:
+4. Start the development server:
 
-```text
-src/routes/listings/+page.svelte
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:5173` in a browser.
+
+### Optional database seed
+
+To reset the `users` and `listings` collections and insert sample data, run:
+
+```bash
+npm run seed
 ```
 
-## REST API contract
+The seed command drops and recreates those two collections, so use it only when resetting development data is acceptable.
 
-This section describes the intended API, including endpoints that are not yet implemented. Requests and responses use JSON unless noted. Listing and user IDs are strings, and timestamps are ISO 8601 strings.
+### Other scripts
 
-With the app running, open `/api/docs` for interactive Swagger UI. The [OpenAPI specification](./openapi.yaml) is served at `/api/openapi.yaml`. The documentation lists planned operations, but **Try it out** only works for endpoints that have been implemented.
+```bash
+npm run check    # Run Svelte and TypeScript checks
+npm run build    # Create a production build
+npm run start    # Start the production build
+npm run preview  # Preview a production build locally
+```
+
+## Application pages
+
+- `/` — Browse available listings and use filters.
+- `/listings` — View the listings collection.
+- `/listings/:id` — View listing details and seller information.
+- `/login` — Sign in with email and password.
+- `/signup` — Create an account.
+- `/my-listings` — View and create listings for the signed-in user.
+- `/api/docs` — Open the interactive Swagger API documentation.
+
+## API documentation
+
+The complete OpenAPI document is available in [openapi.yaml](./openapi.yaml) and is served by the application at `/api/openapi.yaml`. Interactive documentation is available at `/api/docs` while the application is running.
+
+All request bodies use JSON unless otherwise stated. Authentication is handled with the HTTP-only session cookie created by Better Auth. Listing IDs are MongoDB ObjectId values.
 
 ### Listings
 
-| Method and path | Request and access | Success response |
-| --- | --- | --- |
-| `GET /api/listings` | Public. Returns only `available` listings. `search` matches part of the name, case-insensitively; `category` matches a category value. Both filters can be used together. | `200` with `{ "listings": [...] }`; no matches returns an empty array. |
-| `GET /api/listings/:id` | Public for available listings. Only the owner can view a draft or sold listing. | `200` with `{ "listing": {...} }`. |
-| `POST /api/listings` | Sign-in required. Send listing fields and optionally `status: "draft"`; otherwise the status defaults to `available`. | `201` with `{ "listing": {...} }` and a `Location` header with the new listing's URL. |
-| `PUT /api/listings/:id` | Owner only. Send one or more editable fields, a `status`, or both. Omitted fields are unchanged. | `200` with `{ "listing": {...} }`. |
-| `DELETE /api/listings/:id` | Owner only. No request body. | `204` with no response body. |
-| `GET /api/my-listings` | Sign-in required. Returns only the current user's listings, including drafts and sold listings. | `200` with `{ "listings": [...] }`. |
+| Method and path | Access | Description | Success response |
+| --- | --- | --- | --- |
+| `GET /api/listings` | Public | Returns available listings. Supports `q`, `category`, `condition`, `minPrice`, `maxPrice`, and `limit` query parameters. | `200` with an array of listings |
+| `GET /api/listings/:id` | Public | Returns one listing by ID. | `200` with a listing object |
+| `POST /api/listings` | Signed in | Creates a listing. Accepted fields include `name`, `description`, `price`, `category`, `condition`, `imageUrls`, and `status`. | `201` with `{ "listing": {...} }` |
+| `PUT /api/listings/:id` | Listing owner | Updates one or more listing fields or changes the status. | `200` with `{ "listing": {...} }` |
+| `DELETE /api/listings/:id` | Listing owner | Deletes a listing. | `204` with no response body |
+| `GET /api/my-listings` | Signed in | Returns the current user's listings, including listings that are available or sold. | `200` with an array of listings |
 
-Editable listing fields are `name`, `description`, `price`, `category`, `condition`, and `imageUrls`. An available listing requires a nonblank `name`, a nonnegative numeric `price`, and a valid `category` and `condition`. A draft can be incomplete; validate the resulting listing before changing its status to `available`. Updates may set `status` to `draft`, `available`, or `sold`. The server sets `id`, `sellerId`, `createdAt`, and `updatedAt`; clients do not supply those fields.
+Available listing statuses are `draft`, `available`, and `sold`. An available listing requires a name, a nonnegative price, a category, and a condition. Draft listings may be incomplete.
 
-Example listing response:
+Example create request:
 
 ```json
 {
-  "listing": {
-    "id": "507f1f77bcf86cd799439012",
-    "sellerId": "507f1f77bcf86cd799439011",
-    "name": "Calculus Textbook",
-    "description": "Lightly used calculus textbook.",
-    "price": 45,
-    "category": "books",
-    "condition": "good",
-    "imageUrls": ["https://example.com/images/calculus-textbook.jpg"],
-    "status": "available",
-    "createdAt": "2026-12-03T17:00:00Z",
-    "updatedAt": "2026-12-03T17:00:00Z"
-  }
+  "name": "Calculus Textbook",
+  "description": "Lightly used textbook.",
+  "price": 45,
+  "category": "Books",
+  "condition": "good",
+  "status": "available"
 }
 ```
 
-The collection response uses the same listing objects inside `listings`. Incomplete drafts may omit fields that have not been filled in. Do not include private address details in public listing responses.
+### Authentication
 
-### Users and authentication
+Better Auth provides these routes:
 
-| Method and path | Request and access | Success response |
-| --- | --- | --- |
-| `POST /api/auth/sign-up/email` | Send `name`, `firstName`, `lastName`, `email`, and `password`. | `200` with `{ "user": {...}, "token": "..." }`. With automatic sign-in enabled, also sets an HTTP-only session cookie. |
-| `POST /api/auth/sign-in/email` | Send `email` and `password`. | `200` with `{ "user": {...}, "token": "...", "redirect": false }` when no callback URL is supplied; sets an HTTP-only session cookie. |
-| `POST /api/auth/sign-out` | No request body required. Ends the current session and clears its cookie. | `200` with `{ "success": true }`. |
-| `GET /api/users/me` | Sign-in required. | `200` with `{ "user": {...} }` for the current user. |
+| Method and path | Description |
+| --- | --- |
+| `POST /api/auth/sign-up/email` | Creates an account using `name`, `firstName`, `lastName`, `email`, and `password`. |
+| `POST /api/auth/sign-in/email` | Signs in using `email` and `password`. |
+| `POST /api/auth/sign-out` | Ends the current session. |
 
-The frontend can call these Better Auth routes with same-origin `fetch`; it does not need the client SDK. Better Auth auth responses use `name`, `firstName`, and `lastName` rather than `userName`. The planned `/api/users/me` profile returns `id`, `email`, and `userName`. Neither response includes passwords or password hashes.
+### Error responses
 
-### Image uploads
-
-| Method and path | Request and access | Success response |
-| --- | --- | --- |
-| `POST /api/uploads/images` | Sign-in required. Send `multipart/form-data` with a single `image` field. Validate the file type and size before storing it. | `201` with `{ "url": "https://..." }`. Use that URL in the listing's `imageUrls`. |
-
-### Errors
-
-Use one JSON shape across marketplace endpoints. Better Auth's built-in endpoints return their own errors, such as a top-level `code` and `message`; duplicate sign-up returns `422` with the current configuration.
+Marketplace API errors use this shape:
 
 ```json
 {
@@ -106,20 +137,21 @@ Use one JSON shape across marketplace endpoints. Better Auth's built-in endpoint
 }
 ```
 
-| Status | When to use it |
-| --- | --- |
-| `400` | Invalid JSON, fields, filters, ID format, or upload. |
-| `401` | Sign-in required or login credentials are invalid. |
-| `403` | A signed-in caller cannot perform the requested write. |
-| `404` | The requested listing does not exist or is not visible to the caller. |
-| `500` | An unexpected server error; do not expose internal error details. |
+Common status codes are `400` for invalid input, `401` for an unauthenticated request, `403` for an unauthorized owner action, `404` when a listing cannot be found, and `500` for an unexpected server error.
 
-### Optional features
+## Software testing and verification
 
-| Method and path | Behavior |
-| --- | --- |
-| `GET /api/listings?sort=price_asc` | Sort available listings by increasing price. Can be combined with search and category. |
-| `GET /api/listings?sort=newest` | Sort available listings by newest first. Can be combined with search and category. |
-| `POST /api/users/me/favorites/:id` | Sign-in required. Save the listing; return `201` with `{ "listingId": "..." }` on first save or `204` if already saved. |
-| `DELETE /api/users/me/favorites/:id` | Sign-in required. Remove the favorite; return `204` even if it was already absent. |
+The project currently uses the following verification commands:
 
+```bash
+npm run check
+npm run build
+```
+
+`npm run check` runs Svelte and TypeScript validation. `npm run build` verifies that the application can be compiled for production. There is currently no dedicated automated unit or end-to-end test suite configured in `package.json`; API behavior can be checked through Swagger UI at `/api/docs` or with an API client while the development server is running.
+
+## Known issues and future improvements
+
+- The listing detail page currently displays listing information but does not yet provide action buttons for actions such as contacting the seller, editing, deleting, or marking a listing as sold.
+- Dedicated automated unit and end-to-end tests should be added for authentication, listing validation, ownership checks, filtering, and the main user flows.
+- The API contract includes planned optional features such as image uploads, favorites, sorting, and a current-user profile endpoint; these are not currently implemented as application routes.
