@@ -109,4 +109,10 @@
   .card-date {
     font-size: 0.875rem;
   }
+
+  @media (max-width: 600px) {
+    .card {
+      max-width: none;
+    }
+  }
 </style>

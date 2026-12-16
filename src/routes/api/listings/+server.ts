@@ -12,6 +12,7 @@ export const GET: RequestHandler = async ({ url }) => {
   const minPriceParam = url.searchParams.get("minPrice");
   const maxPriceParam = url.searchParams.get("maxPrice");
   const limitParam = url.searchParams.get("limit");
+  const sortParam = url.searchParams.get("sort");
 
   const minPrice = minPriceParam === null ? undefined : Number(minPriceParam);
   const maxPrice = maxPriceParam === null ? undefined : Number(maxPriceParam);
@@ -33,6 +34,23 @@ export const GET: RequestHandler = async ({ url }) => {
     throw error(400, "limit must be a positive integer");
   }
 
+  let sort = "newest";
+  if (sortParam !== null && sortParam !== "") {
+    if (
+      sortParam === "newest" ||
+      sortParam === "oldest" ||
+      sortParam === "price_asc" ||
+      sortParam === "price_desc"
+    ) {
+      sort = sortParam;
+    } else {
+      throw error(
+        400,
+        "sort must be one of: newest, oldest, price_asc, price_desc",
+      );
+    }
+  }
+
   const filters = {
     q,
     category,
@@ -40,6 +58,7 @@ export const GET: RequestHandler = async ({ url }) => {
     minPrice,
     maxPrice,
     limit,
+    sort,
   };
 
   try {

@@ -39,6 +39,25 @@
     },
   ];
 
+  const sortOptions = [
+    {
+      value: "",
+      label: "Newest first",
+    },
+    {
+      value: "oldest",
+      label: "Oldest first",
+    },
+    {
+      value: "price_asc",
+      label: "Price: Low to High",
+    },
+    {
+      value: "price_desc",
+      label: "Price: High to Low",
+    },
+  ];
+
   const updateFilters = async (name: string, val: string) => {
     const params = new URLSearchParams(page.url.searchParams);
     if (val) {
@@ -103,10 +122,10 @@
     {/each}
   </div>
 
-  <div class="flex flex-wrap gap-3">
+  <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
     <select
       name="condition"
-      class="select min-w-40 flex-1"
+      class="select w-full sm:w-auto sm:min-w-40 sm:flex-1"
       value={filters.condition ?? ""}
       onchange={(e) => updateFilters("condition", e.currentTarget.value)}
     >
@@ -118,13 +137,27 @@
 
     <select
       name="priceRange"
-      class="select min-w-40 flex-1"
+      class="select w-full sm:w-auto sm:min-w-40 sm:flex-1"
       value={filters.priceRange ?? ""}
       onchange={(e) => updateFilters("priceRange", e.currentTarget.value)}
     >
       {#each priceRanges as r}
         <option value={r.value}>
           {r.label}
+        </option>
+      {/each}
+    </select>
+
+    <select
+      name="sort"
+      class="select w-full sm:w-auto sm:min-w-40 sm:flex-1"
+      aria-label="Sort by"
+      value={filters.sort ?? ""}
+      onchange={(e) => updateFilters("sort", e.currentTarget.value)}
+    >
+      {#each sortOptions as option}
+        <option value={option.value}>
+          {option.label}
         </option>
       {/each}
     </select>

@@ -42,6 +42,7 @@ async function getAllListings({
   minPrice,
   maxPrice,
   limit,
+  sort,
 }: {
   q?: string;
   category?: string;
@@ -49,6 +50,7 @@ async function getAllListings({
   minPrice?: number;
   maxPrice?: number;
   limit?: number;
+  sort?: string;
 }) {
   const listingCollection = mongoDb.getDb().collection("listings");
   const match: Record<string, unknown> = {
@@ -82,12 +84,23 @@ async function getAllListings({
     ];
   }
 
+  let sortOrder: Record<string, 1 | -1> = { createdAt: -1 };
+  if (sort === "oldest") {
+    sortOrder = { createdAt: 1 };
+  } else if (sort === "price_asc") {
+    sortOrder = { price: 1, createdAt: -1 };
+  } else if (sort === "price_desc") {
+    sortOrder = { price: -1, createdAt: -1 };
+  } else {
+    sortOrder = { createdAt: -1 };
+  }
+
   const pipeline: any[] = [
     {
       $match: match,
     },
     {
-      $sort: { createdAt: -1 },
+      $sort: sortOrder,
     },
     {
       $lookup: {

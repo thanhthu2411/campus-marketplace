@@ -56,4 +56,27 @@
     align-content: start;
     gap: 1rem;
   }
+
+  @media (max-width: 900px) {
+    .all-listings-page {
+      height: auto;
+      overflow: visible;
+    }
+
+    .listings-grid {
+      overflow-y: visible;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .listings-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 400px) {
+    .listings-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
