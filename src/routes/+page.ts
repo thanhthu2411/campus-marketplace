@@ -16,6 +16,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
   const category = url.searchParams.get("category");
   const condition = url.searchParams.get("condition");
   const priceRangeParam = url.searchParams.get("priceRange");
+  const sort = url.searchParams.get("sort");
   const selectedRange = priceRanges[priceRangeParam ?? ""] ?? {
     minPrice: "",
     maxPrice: "",
@@ -24,6 +25,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
   if (q) filters.set("q", q);
   if (category) filters.set("category", category);
   if (condition) filters.set("condition", condition);
+  if (sort) filters.set("sort", sort);
   filters.set("limit", "40");
 
   if (selectedRange.minPrice) {
@@ -47,6 +49,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
       category: category ?? "",
       condition: condition ?? "",
       priceRange: priceRangeParam ?? "",
+      sort: sort ?? "",
     },
   };
 };

@@ -17,6 +17,7 @@ const getListings = async (filters: {
   minPrice?: number;
   maxPrice?: number;
   limit?: number;
+  sort?: string;
 }) => {
   const allListings = await listingModel.getAllListings(filters);
   return allListings;

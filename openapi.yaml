@@ -32,8 +32,8 @@ paths:
           example: electronics
         - name: sort
           in: query
-          description: Optional feature. Sort by increasing price or newest first.
-          schema: { type: string, enum: [price_asc, newest] }
+          description: Sort order. Defaults to newest first.
+          schema: { type: string, enum: [newest, oldest, price_asc, price_desc], default: newest }
       responses:
         "200": { $ref: "#/components/responses/ListingCollection" }
         "400": { $ref: "#/components/responses/BadRequest" }
