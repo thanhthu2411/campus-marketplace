@@ -1,6 +1,6 @@
 # Campus Marketplace
 
-Campus Marketplace is a full-stack SvelteKit application for buying and selling items within a campus community. Users can browse available listings, filter by search term, category, condition, and price range, create listings, and manage their own listings. The application uses TypeScript, MongoDB, Better Auth, and a REST API implemented with SvelteKit server routes.
+Campus Marketplace is a full-stack SvelteKit application for buying and selling items within a campus community. Users can browse available listings, filter by search term, category, condition, and price range, create listings with photos, edit or delete their own listings, and manage listing status. The application uses TypeScript, MongoDB, Better Auth, and a REST API implemented with SvelteKit server routes.
 
 ## Team members
 
@@ -79,7 +79,7 @@ npm run preview  # Preview a production build locally
 - `/listings/:id` — View listing details and seller information.
 - `/login` — Sign in with email and password.
 - `/signup` — Create an account.
-- `/my-listings` — View and create listings for the signed-in user.
+- `/my-listings` — View, create, and manage listings for the signed-in user.
 - `/api/docs` — Open the interactive Swagger API documentation.
 
 ## API documentation
@@ -94,10 +94,10 @@ All request bodies use JSON unless otherwise stated. Authentication is handled w
 | -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
 | `GET /api/listings`        | Public        | Returns available listings. Supports `q`, `category`, `condition`, `minPrice`, `maxPrice`, and `limit` query parameters.       | `200` with an array of listings   |
 | `GET /api/listings/:id`    | Public        | Returns one listing by ID.                                                                                                     | `200` with a listing object       |
-| `POST /api/listings`       | Signed in     | Creates a listing. Accepted fields include `name`, `description`, `price`, `category`, `condition`, `imageUrls`, and `status`. | `201` with `{ "listing": {...} }` |
-| `PUT /api/listings/:id`    | Listing owner | Updates one or more listing fields or changes the status.                                                                      | `200` with `{ "listing": {...} }` |
+| `POST /api/listings`       | Signed in     | Creates a listing. The request uses multipart form data and accepts listing fields plus up to four JPEG, PNG, or WebP photos (500 KB per photo). | `201` with `{ "listing": {...} }` |
+| `PUT /api/listings/:id`    | Listing owner | Updates one or more listing fields, changes the status, or replaces the listing photos. Supports JSON or multipart form data.       | `200` with `{ "listing": {...} }` |
 | `DELETE /api/listings/:id` | Listing owner | Deletes a listing.                                                                                                             | `204` with no response body       |
-| `GET /api/my-listings`     | Signed in     | Returns the current user's listings, including listings that are available or sold.                                            | `200` with an array of listings   |
+| `GET /api/my-listings`     | Signed in     | Returns all listings belonging to the current user, regardless of status.                                                     | `200` with an array of listings   |
 
 Listing statuses are `Available`, `Pending`, and `Sold`. New listings default to `Available` and can also be created as `Pending`. Only an existing listing can be marked `Sold`. An `Available` listing requires a name, a nonnegative price, a category, and a condition. `Pending` listings may be incomplete.
 
@@ -152,6 +152,6 @@ npm run build
 
 ## Known issues and future improvements
 
-- The listing detail page currently displays listing information but does not yet provide action buttons for actions such as contacting the seller, editing, deleting, or marking a listing as sold.
-- Dedicated automated unit and end-to-end tests should be added for authentication, listing validation, ownership checks, filtering, and the main user flows.
-- The API contract includes planned optional features such as image uploads, favorites, sorting, and a current-user profile endpoint; these are not currently implemented as application routes.
+- Add a dedicated `Draft` status so sellers can save incomplete listings privately and publish them later. Currently, `Pending` is the available status for incomplete listings.
+- Add a favorites feature so signed-in users can save listings and view them from a dedicated favorites page.
+- Add dedicated automated unit and end-to-end tests for authentication, listing validation, ownership checks, filtering, image uploads, and the main user flows.
