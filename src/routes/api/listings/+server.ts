@@ -1,8 +1,9 @@
 import listingService from "#lib/server/services/listings.service.ts";
 import createListingSchema from "#lib/server/schemas/createListing.schema.ts";
+import { readListingFields, readListingPhotos } from "#lib/server/listing-form.ts";
 import { validate } from "#lib/utils.ts";
 import type { RequestHandler } from "./$types";
-import { error } from "@sveltejs/kit";
+import { error, isHttpError } from "@sveltejs/kit";
 
 export const GET: RequestHandler = async ({ url }) => {
   const q = url.searchParams.get("q")?.trim() || undefined;
@@ -38,8 +39,8 @@ export const GET: RequestHandler = async ({ url }) => {
     condition,
     minPrice,
     maxPrice,
-    limit
-  }
+    limit,
+  };
 
   try {
     const listings = await listingService.getListings(filters);
@@ -63,34 +64,23 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   }
   const sellerId = user.id;
   console.log(user);
-  let data;
+  let form: FormData;
   try {
-    data = await request.json();
-  } catch {
+    form = await request.formData();
+  } catch (err) {
+    if (isHttpError(err, 413)) throw err;
     return Response.json(
       {
-        error: { code: "INVALID_JSON", message: "Request body must be JSON." },
+        error: {
+          code: "INVALID_FORM_DATA",
+          message: "Request body must contain valid form data.",
+        },
       },
       { status: 400 },
     );
   }
 
-  // remove this when the form only sends fields in openapi.yaml
-  const allowedFields = [
-    "name",
-    "description",
-    "price",
-    "category",
-    "condition",
-    "imageUrls",
-    "status",
-  ];
-  const listingData: Record<string, unknown> = {};
-  for (const field of allowedFields) {
-    if (data && data[field] !== undefined) {
-      listingData[field] = data[field];
-    }
-  }
+  const listingData = readListingFields(form);
 
   const result = validate(createListingSchema, listingData);
   if (!result.valid) {
@@ -105,12 +95,14 @@ export const POST: RequestHandler = async ({ request, locals }) => {
   }
 
   try {
-    const listing = await listingService.createListing(sellerId, listingData);
+    const photos = await readListingPhotos(form.getAll("images"));
+    const listing = await listingService.createListing(sellerId, listingData, photos);
     return Response.json(
       { listing },
       { status: 201, headers: { Location: `/api/listings/${listing.id}` } },
     );
   } catch (err) {
+    if (isHttpError(err)) throw err;
     console.error(err);
     return Response.json(
       { error: { code: "SERVER_ERROR", message: "Failed to create listing." } },

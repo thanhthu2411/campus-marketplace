@@ -1,7 +1,7 @@
 <script lang="ts">
   import ListingCard from "../../lib/components/ListingCard.svelte";
   import ListingModal from "../../lib/components/ListingModal.svelte";
-  import type { Listing, ListingFormData } from "../../lib/types/types.mts";
+  import type { Listing } from "../../lib/types/types.mts";
   import { refreshAll } from "$app/navigation";
   import "../../css/Listing.css";
   import { onMount } from "svelte";
@@ -19,15 +19,14 @@
     isModalOpen = false;
   };
 
-  const handleSubmit = async (formData: ListingFormData) => {
+  const handleSubmit = async (body: FormData) => {
     const res = await fetch("/api/listings", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
+      body,
     });
 
     if (!res.ok) {
-      return;
+      return res;
     }
 
     await updateListings();
