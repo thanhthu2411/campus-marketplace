@@ -1,8 +1,9 @@
 import listingService from "#lib/server/services/listings.service.ts";
 import type { RequestHandler } from "./$types";
-import { error } from "@sveltejs/kit";
+import { error, isHttpError } from "@sveltejs/kit";
 import { ObjectId } from "mongodb";
 import updateListingSchema from "#lib/server/schemas/updateListing.schema.ts";
+import { readListingFields, readListingPhotos } from "#lib/server/listing-form.ts";
 import { validate } from "#lib/utils.ts";
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -50,21 +51,35 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     );
   }
 
-  // body must be JSON
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   let data;
+  let imageEntries: FormDataEntryValue[] = [];
   try {
-    data = await request.json();
-  } catch {
+    if (contentType === "multipart/form-data") {
+      const form = await request.formData();
+      data = readListingFields(form);
+      imageEntries = form.getAll("images");
+    } else {
+      data = await request.json();
+    }
+  } catch (err) {
+    if (isHttpError(err, 413)) throw err;
     return Response.json(
       {
-        error: { code: "INVALID_JSON", message: "Request body must be JSON." },
+        error: {
+          code: contentType === "multipart/form-data" ? "INVALID_FORM_DATA" : "INVALID_JSON",
+          message: "Request body must contain valid JSON or multipart form data.",
+        },
       },
       { status: 400 },
     );
   }
 
   // check the fields that were sent
-  const result = validate(updateListingSchema, data);
+  const result = validate(
+    imageEntries.length ? { ...updateListingSchema, minProperties: 0 } : updateListingSchema,
+    data,
+  );
   if (!result.valid) {
     const message = result.errors
       .map((e) => `${e.instancePath || "body"} ${e.message}`)
@@ -119,9 +134,17 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     }
 
     // save and return the updated listing
-    const updated = await listingService.updateListing(id, data);
+    const photos = await readListingPhotos(imageEntries);
+    const updated = await listingService.updateListing(listing._id, data, photos);
+    if (!updated) {
+      return Response.json(
+        { error: { code: "NOT_FOUND", message: "Listing not found." } },
+        { status: 404 },
+      );
+    }
     return Response.json({ listing: updated });
   } catch (err) {
+    if (isHttpError(err)) throw err;
     console.error(err);
     return Response.json(
       { error: { code: "SERVER_ERROR", message: "Failed to update listing." } },

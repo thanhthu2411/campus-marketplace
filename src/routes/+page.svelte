@@ -7,7 +7,6 @@
   import type { PageProps } from "./$types";
   import { goto } from "$app/navigation";
   import FilterBar from "#lib/components/FilterBar.svelte";
-  import type { ListingFormData } from "#lib/types/types.mts";
 
   let { data }: PageProps = $props();
   let isModalOpen = $state(false);
@@ -16,15 +15,15 @@
     isModalOpen = false;
   };
 
-  const handleSubmit = async (formData: ListingFormData) => {
-    const res = await fetch("/api/listings", {
+  const handleSubmit = async (body: FormData) => {
+    const endpoint = `/api/listings`;
+    const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
+      body,
     });
 
     if (!res.ok) {
-      return;
+      return res;
     }
 
     isModalOpen = false;

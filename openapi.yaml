@@ -28,16 +28,16 @@ paths:
           example: chair
         - name: category
           in: query
-          schema: { $ref: '#/components/schemas/Category' }
+          schema: { $ref: "#/components/schemas/Category" }
           example: electronics
         - name: sort
           in: query
           description: Optional feature. Sort by increasing price or newest first.
           schema: { type: string, enum: [price_asc, newest] }
       responses:
-        '200': { $ref: '#/components/responses/ListingCollection' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "200": { $ref: "#/components/responses/ListingCollection" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Listings]
       operationId: createListing
@@ -49,9 +49,9 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/CreateListing' }
+            schema: { $ref: "#/components/schemas/CreateListing" }
       responses:
-        '201':
+        "201":
           description: Listing created
           headers:
             Location:
@@ -60,14 +60,14 @@ paths:
               example: /api/listings/507f1f77bcf86cd799439012
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ListingResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+              schema: { $ref: "#/components/schemas/ListingResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /listings/{id}:
     parameters:
-      - $ref: '#/components/parameters/ListingId'
+      - $ref: "#/components/parameters/ListingId"
     get:
       tags: [Listings]
       operationId: getListing
@@ -77,10 +77,10 @@ paths:
         - {}
         - sessionCookie: []
       responses:
-        '200': { $ref: '#/components/responses/ListingDetail' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "200": { $ref: "#/components/responses/ListingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
     put:
       tags: [Listings]
       operationId: updateListing
@@ -94,17 +94,17 @@ paths:
           application/json:
             schema:
               allOf:
-                - $ref: '#/components/schemas/ListingInput'
+                - $ref: "#/components/schemas/ListingInput"
                 - type: object
                   minProperties: 1
             example: { status: Sold }
       responses:
-        '200': { $ref: '#/components/responses/ListingDetail' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "200": { $ref: "#/components/responses/ListingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
     delete:
       tags: [Listings]
       operationId: deleteListing
@@ -112,12 +112,12 @@ paths:
       security:
         - sessionCookie: []
       responses:
-        '204': { description: Listing deleted }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "204": { description: Listing deleted }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /my-listings:
     get:
@@ -127,9 +127,9 @@ paths:
       security:
         - sessionCookie: []
       responses:
-        '200': { $ref: '#/components/responses/ListingCollection' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "200": { $ref: "#/components/responses/ListingCollection" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/sign-up/email:
     post:
@@ -150,7 +150,7 @@ paths:
                 email: { type: string, format: email }
                 password: { type: string, format: password, writeOnly: true }
       responses:
-        '200':
+        "200":
           description: Account created
           headers:
             Set-Cookie:
@@ -162,11 +162,11 @@ paths:
                 type: object
                 required: [user, token]
                 properties:
-                  user: { $ref: '#/components/schemas/AuthUser' }
+                  user: { $ref: "#/components/schemas/AuthUser" }
                   token: { type: string, nullable: true }
-        '400': { $ref: '#/components/responses/AuthError' }
-        '422': { $ref: '#/components/responses/AuthError' }
-        '500': { $ref: '#/components/responses/AuthError' }
+        "400": { $ref: "#/components/responses/AuthError" }
+        "422": { $ref: "#/components/responses/AuthError" }
+        "500": { $ref: "#/components/responses/AuthError" }
 
   /auth/sign-in/email:
     post:
@@ -186,7 +186,7 @@ paths:
                 rememberMe: { type: boolean, default: true }
                 callbackURL: { type: string }
       responses:
-        '200':
+        "200":
           description: Signed in
           headers:
             Set-Cookie:
@@ -198,13 +198,13 @@ paths:
                 type: object
                 required: [user, token, redirect]
                 properties:
-                  user: { $ref: '#/components/schemas/AuthUser' }
+                  user: { $ref: "#/components/schemas/AuthUser" }
                   token: { type: string }
                   redirect: { type: boolean }
                   url: { type: string }
-        '400': { $ref: '#/components/responses/AuthError' }
-        '401': { $ref: '#/components/responses/AuthError' }
-        '500': { $ref: '#/components/responses/AuthError' }
+        "400": { $ref: "#/components/responses/AuthError" }
+        "401": { $ref: "#/components/responses/AuthError" }
+        "500": { $ref: "#/components/responses/AuthError" }
 
   /auth/sign-out:
     post:
@@ -215,7 +215,7 @@ paths:
         - {}
         - sessionCookie: []
       responses:
-        '200':
+        "200":
           description: Signed out
           headers:
             Set-Cookie:
@@ -228,7 +228,7 @@ paths:
                 required: [success]
                 properties:
                   success: { type: boolean, example: true }
-        '500': { $ref: '#/components/responses/AuthError' }
+        "500": { $ref: "#/components/responses/AuthError" }
 
   /users/me:
     get:
@@ -238,11 +238,11 @@ paths:
       security:
         - sessionCookie: []
       responses:
-        '200': { $ref: '#/components/responses/Account' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "200": { $ref: "#/components/responses/Account" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
-  /uploads/images:
+  /images:
     post:
       tags: [Uploads]
       operationId: uploadListingImage
@@ -259,7 +259,7 @@ paths:
               properties:
                 image: { type: string, format: binary }
       responses:
-        '201':
+        "201":
           description: Image saved. Use the URL in a listing's imageUrls.
           content:
             application/json:
@@ -268,13 +268,13 @@ paths:
                 required: [url]
                 properties:
                   url: { type: string, format: uri }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /users/me/favorites/{id}:
     parameters:
-      - $ref: '#/components/parameters/ListingId'
+      - $ref: "#/components/parameters/ListingId"
     post:
       tags: [Favorites]
       operationId: addFavorite
@@ -282,7 +282,7 @@ paths:
       security:
         - sessionCookie: []
       responses:
-        '201':
+        "201":
           description: Favorite created
           content:
             application/json:
@@ -290,12 +290,12 @@ paths:
                 type: object
                 required: [listingId]
                 properties:
-                  listingId: { $ref: '#/components/schemas/Id' }
-        '204': { description: Listing was already saved }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '500': { $ref: '#/components/responses/ServerError' }
+                  listingId: { $ref: "#/components/schemas/Id" }
+        "204": { description: Listing was already saved }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
     delete:
       tags: [Favorites]
       operationId: removeFavorite
@@ -303,10 +303,10 @@ paths:
       security:
         - sessionCookie: []
       responses:
-        '204': { description: Favorite removed or already absent }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { $ref: '#/components/responses/ServerError' }
+        "204": { description: Favorite removed or already absent }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
 components:
   securitySchemes:
@@ -321,19 +321,37 @@ components:
       name: id
       in: path
       required: true
-      schema: { $ref: '#/components/schemas/Id' }
+      schema: { $ref: "#/components/schemas/Id" }
 
   schemas:
     Id:
       type: string
-      pattern: '^[0-9a-fA-F]{24}$'
-      example: '507f1f77bcf86cd799439012'
+      pattern: "^[0-9a-fA-F]{24}$"
+      example: "507f1f77bcf86cd799439012"
     Category:
       type: string
-      enum: [clothes, books, electronics, furniture, dorm-supplies, school-supplies, transportation, other]
+      enum:
+        [
+          clothes,
+          books,
+          electronics,
+          furniture,
+          dorm-supplies,
+          school-supplies,
+          transportation,
+          other,
+        ]
     Condition:
       type: string
-      enum: [New, 'Used: Like-new', 'Used: Good', 'Used: Fair', 'Used: Poor', 'Used: Broken/for parts']
+      enum:
+        [
+          New,
+          "Used: Like-new",
+          "Used: Good",
+          "Used: Fair",
+          "Used: Poor",
+          "Used: Broken/for parts",
+        ]
     Status:
       type: string
       enum: [Available, Pending, Sold]
@@ -343,26 +361,28 @@ components:
         name: { type: string, pattern: '\S', example: Calculus Textbook }
         description: { type: string, example: Lightly used calculus textbook. }
         price: { type: number, minimum: 0, example: 45 }
-        category: { $ref: '#/components/schemas/Category' }
-        condition: { $ref: '#/components/schemas/Condition' }
+        category: { $ref: "#/components/schemas/Category" }
+        condition: { $ref: "#/components/schemas/Condition" }
         imageUrls:
           type: array
-          items: { type: string, format: uri, pattern: '^https?://' }
-        status: { $ref: '#/components/schemas/Status' }
+          items: { type: string, format: uri, pattern: "^https?://" }
+        status: { $ref: "#/components/schemas/Status" }
     ListingInput:
       type: object
       additionalProperties: false
       properties:
-        name: { $ref: '#/components/schemas/ListingFields/properties/name' }
-        description: { $ref: '#/components/schemas/ListingFields/properties/description' }
-        price: { $ref: '#/components/schemas/ListingFields/properties/price' }
-        category: { $ref: '#/components/schemas/Category' }
-        condition: { $ref: '#/components/schemas/Condition' }
-        imageUrls: { $ref: '#/components/schemas/ListingFields/properties/imageUrls' }
-        status: { $ref: '#/components/schemas/Status' }
+        name: { $ref: "#/components/schemas/ListingFields/properties/name" }
+        description:
+          { $ref: "#/components/schemas/ListingFields/properties/description" }
+        price: { $ref: "#/components/schemas/ListingFields/properties/price" }
+        category: { $ref: "#/components/schemas/Category" }
+        condition: { $ref: "#/components/schemas/Condition" }
+        imageUrls:
+          { $ref: "#/components/schemas/ListingFields/properties/imageUrls" }
+        status: { $ref: "#/components/schemas/Status" }
     CreateListing:
       allOf:
-        - $ref: '#/components/schemas/ListingInput'
+        - $ref: "#/components/schemas/ListingInput"
         - oneOf:
             - title: Save as draft
               type: object
@@ -377,22 +397,32 @@ components:
     Listing:
       description: An incomplete draft may omit listing fields. Private addresses are not returned.
       allOf:
-        - $ref: '#/components/schemas/ListingFields'
+        - $ref: "#/components/schemas/ListingFields"
         - type: object
           required: [id, sellerId, status, createdAt, updatedAt]
           properties:
-            id: { $ref: '#/components/schemas/Id' }
-            sellerId: { $ref: '#/components/schemas/Id' }
+            id: { $ref: "#/components/schemas/Id" }
+            sellerId: { $ref: "#/components/schemas/Id" }
             createdAt: { type: string, format: date-time }
             updatedAt: { type: string, format: date-time }
     ListingResponse:
       type: object
       required: [listing]
       properties:
-        listing: { $ref: '#/components/schemas/Listing' }
+        listing: { $ref: "#/components/schemas/Listing" }
     AuthUser:
       type: object
-      required: [id, email, name, firstName, lastName, emailVerified, createdAt, updatedAt]
+      required:
+        [
+          id,
+          email,
+          name,
+          firstName,
+          lastName,
+          emailVerified,
+          createdAt,
+          updatedAt,
+        ]
       properties:
         id: { type: string }
         email: { type: string, format: email }
@@ -411,7 +441,7 @@ components:
           type: object
           required: [id, email, userName]
           properties:
-            id: { $ref: '#/components/schemas/Id' }
+            id: { $ref: "#/components/schemas/Id" }
             email: { type: string, format: email }
             userName: { type: string }
     ErrorResponse:
@@ -445,39 +475,39 @@ components:
             properties:
               listings:
                 type: array
-                items: { $ref: '#/components/schemas/Listing' }
+                items: { $ref: "#/components/schemas/Listing" }
     ListingDetail:
       description: Listing details
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ListingResponse' }
+          schema: { $ref: "#/components/schemas/ListingResponse" }
     Account:
       description: Account details without credentials
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/UserResponse' }
+          schema: { $ref: "#/components/schemas/UserResponse" }
     BadRequest:
       description: Invalid request body, filters, listing ID, or upload
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
     Unauthorized:
       description: Sign-in required or invalid credentials
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
     Forbidden:
       description: The caller does not have permission to perform this write
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
     NotFound:
       description: Listing not found or not visible
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
     ServerError:
       description: Unexpected server error
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: "#/components/schemas/ErrorResponse" }

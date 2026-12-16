@@ -2,10 +2,7 @@
 
 import mongoDb from "#lib/server/db.js";
 import { ObjectId } from "mongodb";
-import type {
-  ListingCondition,
-  ListingStatus,
-} from "#lib/types/types.mts";
+import type { Images, ListingCondition, ListingStatus } from "#lib/types/types.mts";
 
 const legacyStatuses = new Map<string, ListingStatus>([
   ["available", "Available"],
@@ -87,7 +84,7 @@ async function getAllListings({
 
   const pipeline: any[] = [
     {
-      $match: match
+      $match: match,
     },
     {
       $sort: { createdAt: -1 },
@@ -141,6 +138,7 @@ async function getListingById(id: string) {
   const listingCollection = mongoDb.getDb().collection<{
     _id: string | ObjectId;
     sellerId: string | ObjectId;
+    images?: Images;
   }>("listings");
 
   const listing = await listingCollection.findOne({
@@ -154,7 +152,10 @@ async function getListingById(id: string) {
 async function getListingsBySellerId(sellerId: string) {
   const listingCollection = mongoDb.getDb().collection("listings");
 
-  const listings = await listingCollection.find({ sellerId }).sort({ createdAt: -1 }).toArray();
+  const listings = await listingCollection
+    .find({ sellerId })
+    .sort({ createdAt: -1 })
+    .toArray();
   return listings.map(normalizeListing);
 }
 
@@ -164,33 +165,36 @@ async function createListing(listing: object) {
   return result.insertedId;
 }
 
-async function updateListing(id: string, changes: object) {
+async function updateListing(id: string | ObjectId, changes: object) {
   const listingCollection = mongoDb.getDb().collection<{
     _id: string | ObjectId;
+    images?: Images;
     modifiedAt?: Date;
   }>("listings");
 
-  const listing = await listingCollection.findOneAndUpdate(
-    { _id: { $in: [id, new ObjectId(id)] } },
+  const previous = await listingCollection.findOneAndUpdate(
+    { _id: id },
     { $set: changes },
-    { returnDocument: "after" },
+    { returnDocument: "before" },
   );
-  return listing ? normalizeListing(listing) : null;
+  return previous
+    ? { listing: normalizeListing({ ...previous, ...changes }), previousImages: previous.images }
+    : null;
 }
 
 const deleteListing = async (id: string, sellerId: string) => {
   const listingCollection = mongoDb.getDb().collection<{
     _id: string | ObjectId;
     sellerId: string | ObjectId;
+    images?: Images;
   }>("listings");
   const sellerIds = ObjectId.isValid(sellerId)
     ? [sellerId, new ObjectId(sellerId)]
     : [sellerId];
-  const deletedListing = await listingCollection.deleteOne({
+  return listingCollection.findOneAndDelete({
     _id: { $in: [id, new ObjectId(id)] },
     sellerId: { $in: sellerIds },
   });
-  return deletedListing.deletedCount === 1;
 };
 
 export default {

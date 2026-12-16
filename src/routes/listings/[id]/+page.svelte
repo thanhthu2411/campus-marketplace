@@ -12,7 +12,9 @@
 
   let listing = $derived(data.listing);
   let listingName = $derived(listing.name?.trim() || "Untitled listing");
-  const isSeller = $derived(data.user != null && data.user.id === listing.sellerId);
+  const isSeller = $derived(
+    data.user != null && data.user.id === listing.sellerId,
+  );
   let isModalOpen = $state(false);
   let isDeleting = $state(false);
   let deleteError = $state("");
@@ -35,30 +37,15 @@
     isModalOpen = false;
   };
 
-  const handleSubmit = async ({
-    name,
-    description,
-    price,
-    category,
-    condition,
-    status,
-  }: ListingFormData) => {
+  const handleSubmit = async (body: FormData) => {
     const endpoint = `/api/listings/${page.params.id}`;
     const res = await fetch(endpoint, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        description,
-        price,
-        category,
-        condition,
-        status,
-      }),
+      body,
     });
 
     if (!res.ok) {
-      return;
+      return res;
     }
 
     isModalOpen = false;
@@ -76,7 +63,8 @@
 
   const handleDelete = async () => {
     if (!isSeller || isDeleting) return;
-    if (!window.confirm(`Delete "${listingName}"? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete "${listingName}"? This cannot be undone.`))
+      return;
 
     isDeleting = true;
     deleteError = "";

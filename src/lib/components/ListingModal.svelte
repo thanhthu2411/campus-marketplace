@@ -1,6 +1,11 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import {
+    LISTING_PHOTO_TYPES,
+    MAX_LISTING_PHOTO_BYTES,
+    MAX_LISTING_PHOTOS,
+  } from "#lib/listing-photo-limits.ts";
+  import {
     CREATE_LISTING_STATUSES,
     LISTING_CONDITIONS,
     LISTING_STATUSES,
@@ -8,7 +13,6 @@
     type ListingCategory,
     type ListingCondition,
     type Address,
-    type ListingFormData,
     type ListingStatus,
   } from "../types/types.mts";
 
@@ -17,7 +21,7 @@
     open: boolean;
     listing?: Listing | null;
     onCancel: () => void;
-    onSubmit: (data: ListingFormData) => void;
+    onSubmit: (body: FormData) => Promise<Response | void>;
   }
 
   let { open, listing = null, onCancel, onSubmit }: Props = $props();
@@ -109,6 +113,7 @@
 
   let images = $state<File[]>([]);
   let error = $state("");
+  let saving = $state(false);
 
   // Load the form when the modal opens
   $effect(() => {
@@ -146,8 +151,9 @@
   }
 
   // Check and submit the form
-  function handleSubmit(event: SubmitEvent) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
+    if (saving) return;
     error = "";
 
     if (!name.trim()) {
@@ -196,8 +202,16 @@
     }
 
     // Check image files
-    if (images.some((file) => !file.type.startsWith("image/"))) {
-      error = "Please select image files only.";
+    if (images.length > MAX_LISTING_PHOTOS) {
+      error = `Choose up to ${MAX_LISTING_PHOTOS} listing photos.`;
+      return;
+    }
+    if (images.some((file) => file.type && !LISTING_PHOTO_TYPES.includes(file.type))) {
+      error = "Choose JPEG, PNG, or WebP photos.";
+      return;
+    }
+    if (images.some((file) => file.size > MAX_LISTING_PHOTO_BYTES)) {
+      error = `Each photo must be ${MAX_LISTING_PHOTO_BYTES / 1024} KB or smaller.`;
       return;
     }
 
@@ -211,17 +225,31 @@
         }
       : undefined;
 
+    const body = new FormData();
+    body.append("name", name);
+    body.append("description", description);
+    body.append("price", `${price}`);
+    body.append("category", category);
+    body.append("condition", condition);
+    body.append("status", selectedStatus);
+    for (const image of images) {
+      body.append("images", image);
+    }
     // Send data to the parent page
-    onSubmit({
-      name: name.trim(),
-      description: description.trim(),
-      price: numericPrice,
-      address,
-      category,
-      condition: condition as ListingCondition,
-      status: selectedStatus,
-      images,
-    });
+    saving = true;
+    try {
+      const response = await onSubmit(body);
+      if (response && !response.ok) {
+        const result = await response.json().catch(() => null);
+        error = response.status === 413
+          ? "The photo upload is too large."
+          : (result?.error?.message ?? result?.message ?? "Could not save the listing.");
+      }
+    } catch {
+      error = "Could not save the listing. Please try again.";
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
@@ -416,7 +444,7 @@
             id="listing-images"
             class="file-input file-input-bordered"
             type="file"
-            accept="image/*"
+            accept={LISTING_PHOTO_TYPES.join(",")}
             multiple
             onchange={handleFiles}
           />
@@ -437,11 +465,11 @@
 
         <!-- Form buttons -->
         <div class="listing-modal-actions">
-          <button type="button" class="btn btn-outline" onclick={onCancel}>
+          <button type="button" class="btn btn-outline" disabled={saving} onclick={onCancel}>
             Cancel
           </button>
 
-          <button type="submit" class="btn btn-primary">
+          <button type="submit" class="btn btn-primary" disabled={saving}>
             {listing ? "Save Changes" : "Create Listing"}
           </button>
         </div>

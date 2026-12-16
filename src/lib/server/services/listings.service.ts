@@ -2,6 +2,13 @@
 
 import listingModel from "#lib/server/models/listings.model.ts";
 import sellerModel from "#lib/server/models/sellers.model.ts";
+import {
+  removeListingPhotos,
+  saveListingPhotos,
+  type ListingPhoto,
+} from "#lib/server/models/listing-images.model.ts";
+import type { Images } from "#lib/types/types.mts";
+import { ObjectId } from "mongodb";
 
 const getListings = async (filters: {
   q?: string;
@@ -39,11 +46,14 @@ const getListingById = async (id: string) => {
 const createListing = async (
   sellerId: string,
   data: Record<string, unknown>,
+  photos: ListingPhoto[] = [],
 ) => {
+  const id = new ObjectId();
   const now = new Date();
-
+  const images = photos.length ? await saveListingPhotos(id.toHexString(), photos) : undefined;
   const newListing = {
     ...data,
+    ...(images && { images }),
     sellerId,
     status: data.status ?? "Available",
     createdAt: now,
@@ -51,30 +61,63 @@ const createListing = async (
     modifiedAt: now,
   };
 
-  const newId = await listingModel.createListing({ ...newListing });
+  try {
+    await listingModel.createListing({ ...newListing, _id: id });
+  } catch (error) {
+    if (images) await removeUnattachedPhotos(id.toHexString(), images).catch(console.error);
+    throw error;
+  }
 
   const { modifiedAt, ...listing } = newListing;
   return {
     ...listing,
-    id: newId.toString(),
+    id: id.toHexString(),
     sellerId: sellerId.toString(),
   };
 };
 
-const updateListing = async (id: string, data: Record<string, unknown>) => {
-  const now = new Date();
+// Check the saved listing before rolling back files: the write may have succeeded
+// even if the connection failed before the driver received the response.
+async function removeUnattachedPhotos(id: string, images: Images) {
+  const listing = await listingModel.getListingById(id);
+  if (listing?.images?.primaryMedium !== images.primaryMedium) {
+    await removeListingPhotos(id, images);
+  }
+}
 
-  const updated = await listingModel.updateListing(id, {
+const updateListing = async (
+  id: string | ObjectId,
+  data: Record<string, unknown>,
+  photos: ListingPhoto[] = [],
+) => {
+  const listingId = String(id);
+  const now = new Date();
+  const images = photos.length ? await saveListingPhotos(listingId, photos) : undefined;
+  const changes = {
     ...data,
+    ...(images && { images }),
     updatedAt: now,
     modifiedAt: now,
-  });
+  };
+
+  let updated;
+  try {
+    updated = await listingModel.updateListing(id, changes);
+  } catch (error) {
+    if (images) await removeUnattachedPhotos(listingId, images).catch(console.error);
+    throw error;
+  }
 
   if (!updated) {
+    if (images) await removeListingPhotos(listingId, images).catch(console.error);
     return null;
   }
 
-  const { _id, modifiedAt, ...listing } = updated;
+  if (images && updated.previousImages) {
+    await removeListingPhotos(listingId, updated.previousImages).catch(console.error);
+  }
+
+  const { _id, modifiedAt, ...listing } = updated.listing;
   return {
     ...listing,
     id: _id.toString(),
@@ -82,7 +125,11 @@ const updateListing = async (id: string, data: Record<string, unknown>) => {
 };
 
 const deleteListing = async (id: string, sellerId: string) => {
-  return await listingModel.deleteListing(id, sellerId);
+  const deleted = await listingModel.deleteListing(id, sellerId);
+  if (deleted?.images) {
+    await removeListingPhotos(String(deleted._id), deleted.images).catch(console.error);
+  }
+  return deleted !== null;
 };
 
 export default {
